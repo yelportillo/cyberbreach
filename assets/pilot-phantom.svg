@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 200" fill="none">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#172d3b"/><stop offset=".62" stop-color="#0d1825"/><stop offset="1" stop-color="#08111a"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#c58cff" stop-opacity=".36"/><stop offset="1" stop-color="#c58cff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#78909a"/><stop offset=".35" stop-color="#304753"/><stop offset="1" stop-color="#101c27"/></linearGradient>
+ <filter id="glow" x="-.6" y="-.6" width="2.2" height="2.2"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" stroke="#78c9c8" stroke-opacity=".07"/></pattern>
+</defs>
+<rect width="340" height="200" rx="12" fill="url(#bg)"/><rect width="340" height="200" rx="12" fill="url(#grid)"/>
+<ellipse cx="170" cy="105" rx="145" ry="100" fill="url(#aura)"/>
+<path d="M18 164h304M25 170h290" stroke="#6adbd2" stroke-opacity=".24"/>
+<path d="M17 18h38M17 18v20M323 18h-38M323 18v20M17 182h38M17 182v-20M323 182h-38M323 182v-20" stroke="#c58cff" stroke-opacity=".65" stroke-width="2"/>
+<text x="26" y="31" fill="#b7d0d3" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="2">PILOT  /  PHANTOM</text>
+<g stroke="#dfb6ff" stroke-width="2.5" stroke-linejoin="round">
+ <path d="m127 77 10-29 33-15 34 15 11 29-10 38-23 17h-24l-23-17z" fill="url(#metal)"/>
+ <path d="m140 77 14-15h32l16 15-4 14h-54z" fill="#101521"/><path d="M149 81h42l-5 8h-33z" fill="#d5a1ff" stroke="none" filter="url(#glow)"/>
+ <path d="m131 126-39 17-18 26 12 9 43-12 19 14h44l19-14 43 12 12-9-18-26-39-17-23 11h-32z" fill="url(#metal)"/>
+ <path d="m154 140 16-8 16 8 11 28h-54z" fill="#171c2c"/><path d="M161 146h18v4h-18zM161 155h18v4h-18z" fill="#c58cff" stroke="none"/>
+ <path d="M83 161 66 171m191-10 17 10" stroke="#d5a1ff" stroke-width="2"/>
+</g>
+</svg>

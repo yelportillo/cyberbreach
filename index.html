@@ -1,0 +1,2517 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#071017">
+  <title>CYBER BREACH — Main Menu</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --cyan: #66f3e5;
+      --muted: #9fb6bf;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; overflow: hidden; background: #071017; overscroll-behavior: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    body { color: #edf9f7; }
+    #game { position: fixed; inset: 0; }
+    #game canvas { display: block; width: 100%; height: 100%; cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .13;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.23'/%3E%3C/svg%3E");
+    }
+    .hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+    .topbar {
+      position: absolute; top: 24px; left: 30px; right: 30px; display: flex;
+      align-items: flex-start; justify-content: space-between;
+      text-transform: uppercase; letter-spacing: .14em; font-size: 11px; color: var(--muted);
+      text-shadow: 0 2px 12px #000;
+    }
+    .brand { color: var(--cyan); font-weight: 900; letter-spacing: .2em; font-size: 12px; }
+    .wave { text-align: center; }
+    .wave strong { display: block; color: white; font-size: 22px; letter-spacing: .08em; margin-top: 5px; }
+    .score { text-align: right; }
+    .score strong { display: block; color: white; font-size: 22px; letter-spacing: .08em; margin-top: 5px; }
+    .bottom-left { position: absolute; left: 30px; bottom: 28px; width: 205px; }
+    .stat-label { display: flex; justify-content: space-between; align-items: center; font-size: 10px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); }
+    .stat-label strong { color: white; font-size: 13px; letter-spacing: .08em; }
+    .bar { width: 100%; height: 5px; background: #ffffff20; margin-top: 9px; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 100%; background: var(--cyan); transition: width .18s ease; box-shadow: 0 0 12px var(--cyan); }
+    .ammo {
+      position: absolute; bottom: 24px; right: 30px; text-align: right; text-shadow: 0 2px 12px #000;
+      font-size: 10px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted);
+    }
+    .ammo strong { display: block; color: white; font-size: 37px; line-height: 1.15; letter-spacing: .02em; }
+    .ammo strong em { font-style: normal; color: #76909a; font-size: 20px; }
+    .ammo .reserve { display: block; margin-top: 3px; color: #91a9ad; font-size: 9px; letter-spacing: .12em; }
+    .touch-controls {
+      display: none; position: absolute; right: 12px; bottom: 14px; width: 156px; height: 156px;
+      grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 4px; pointer-events: auto; touch-action: none;
+    }
+    .touch-look-area, .touch-joystick { display: none; }
+    .touch-look-area {
+      position: absolute; top: 74px; right: 0; bottom: 176px; width: 58%;
+      pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .touch-look-area::after {
+      content: "DRAG TO AIM"; position: absolute; right: 16px; top: 50%;
+      color: #d7fff8; font-size: 9px; letter-spacing: .16em; opacity: .24;
+    }
+    .touch-joystick {
+      position: absolute; left: 22px; bottom: 20px; width: 148px; height: 148px;
+      border: 1px solid #66f3e555; border-radius: 50%; background: #0710178c;
+      pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .touch-joystick::after {
+      content: "MOVE"; position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%);
+      color: #91a9ad; font-size: 8px; font-weight: 700; letter-spacing: .18em;
+    }
+    .touch-joystick-knob {
+      position: absolute; left: 50%; top: 50%; width: 58px; height: 58px;
+      transform: translate(-50%, -50%); border: 1px solid #66f3e5b3; border-radius: 50%;
+      background: #66f3e532; box-shadow: 0 0 18px #0009; pointer-events: none;
+    }
+    .touch-controls button {
+      width: 48px; height: 48px; align-self: center; justify-self: center; border: 1px solid #66f3e58a;
+      border-radius: 50%; background: #071017d9; color: var(--cyan); font: 800 14px inherit;
+      box-shadow: 0 0 14px #0009; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .touch-controls button:active { background: #66f3e54a; transform: scale(.94); }
+    #touchY { grid-area: 1 / 2; }
+    #touchTalk { grid-area: 1 / 3; }
+    #touchX { grid-area: 2 / 1; }
+    #touchB { grid-area: 2 / 3; }
+    #touchA { grid-area: 3 / 2; }
+    .crosshair { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); background: radial-gradient(circle, #f4fffe 0 1.5px, transparent 2px); filter: drop-shadow(0 0 4px #46e9da); }
+    .crosshair::before, .crosshair::after {
+      content: ""; position: absolute; background: #d7fff8; box-shadow: 0 0 8px #46e9da;
+    }
+    .crosshair::before { width: 2px; height: 8px; top: 0; left: 14px; box-shadow: 0 22px 0 #d7fff8; }
+    .crosshair::after { height: 2px; width: 8px; left: 0; top: 14px; box-shadow: 22px 0 0 #d7fff8; }
+    .hitmarker { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; transform: translate(-50%, -50%) rotate(45deg); opacity: 0; }
+    .hitmarker::before, .hitmarker::after { content: ""; position: absolute; background: white; }
+    .hitmarker::before { width: 2px; height: 28px; left: 13px; }
+    .hitmarker::after { height: 2px; width: 28px; top: 13px; }
+    .hitmarker.show { animation: hit .16s ease-out; }
+    @keyframes hit { 0% { opacity: 1; scale: .6; } 100% { opacity: 0; scale: 1.2; } }
+    .toast { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); opacity: 0; transition: opacity .25s; }
+    .toast.show { opacity: 1; }
+    .deploy-prompt {
+      position: absolute; left: 50%; top: 58%; transform: translateX(-50%); color: var(--cyan);
+      font-size: 10px; font-weight: 700; letter-spacing: .16em; text-align: center;
+      text-shadow: 0 2px 12px #000; opacity: 0; transition: opacity .2s;
+    }
+    .deploy-prompt.show { opacity: 1; }
+    .pickup-prompt { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); padding: 8px 12px; border: 1px solid #66f3e58a; background: #071017d9; color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: 0; transition: opacity .12s; }
+    .pickup-prompt.show { opacity: 1; }
+    .overlay {
+      position: fixed; inset: 0; z-index: 4; display: grid; place-items: center;
+      background: radial-gradient(ellipse at 50% 46%, #10242dcc 0%, #061017ed 62%, #04090def 100%);
+      overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      transition: opacity .35s ease, visibility .35s ease;
+    }
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .panel { position: relative; isolation: isolate; width: min(1080px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; padding: clamp(24px, 4vw, 48px); border: 1px solid #85ead54a; background: linear-gradient(120deg, #0d1a23f5 0%, #0a151def 52%, #09141bf5 100%); box-shadow: 0 30px 120px #000b, inset 0 1px #d9fff21a; display: grid; grid-template-columns: minmax(0, .92fr) minmax(360px, 1.08fr); gap: 0 34px; }
+    .panel::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35; background: linear-gradient(90deg, transparent 49.9%, #67f3e514 50%, transparent 50.1%), radial-gradient(ellipse at 84% 17%, #30d8d51a, transparent 40%); }
+    .menu-head { grid-column: 1; align-self: end; padding-top: 8px; }
+    .hero-art { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; min-height: 320px; margin: 0; border: 1px solid #64f6e759; overflow: hidden; box-shadow: 0 12px 40px #0007, 0 0 36px #1acbb526; position: relative; }
+    .hero-art::after { content: "LIVE COMBAT ZONE  /  SECTOR 07"; position: absolute; left: 16px; bottom: 14px; padding: 8px 10px; background: #061018c9; border-left: 2px solid var(--cyan); color: #d9fffa; font-size: 8px; font-weight: 800; letter-spacing: .2em; }
+    .hero-art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .menu-action-row { grid-column: 1; align-self: start; display: flex; align-items: center; gap: 14px; margin: 24px 0 28px; }
+    .menu-action-row .start { margin: 0; min-width: 220px; }
+    .deploy-label { color: #84a1a7; font-size: 9px; line-height: 1.5; letter-spacing: .14em; text-transform: uppercase; }
+    .menu-grid { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(290px, .9fr); gap: 24px; margin-top: 4px; }
+    .menu-section { min-width: 0; border: 1px solid #77dcd344; background: linear-gradient(145deg, #11212ab8, #071117b8); padding: 26px; box-shadow: 0 10px 32px #0003; }
+    .section-title { margin: 0 0 22px; color: #b5d2d2; font-size: 10px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; }
+    .section-title::before { content: ""; width: 17px; height: 2px; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+    .select-grid label { min-width: 0; color: #79949b; font-size: 8px; font-weight: 800; letter-spacing: .15em; line-height: 1.4; text-transform: uppercase; }
+    .select-grid label:last-child { grid-column: 1 / -1; }
+    .select-grid select { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding-inline: 7px; font-size: 8px; letter-spacing: .025em; }
+    .mission-copy { margin: 0 0 19px; color: #a9bdc1; font-size: 12px; line-height: 1.7; }
+    .mission-meta { color: var(--cyan); font-size: 8px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; margin-bottom: 8px; }
+    .mission-section .control-heading { margin-top: 14px; }
+    .menu-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+    .menu-footer .map-status, .menu-footer .controller-status { margin: 0; }
+    .controls-details { grid-column: 1 / -1; margin-top: 10px; border-top: 1px solid #ffffff17; padding-top: 12px; }
+    .controls-details summary { width: fit-content; color: #8ea8ad; cursor: pointer; font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .controls-details .keys { margin-top: 12px; padding-top: 12px; }
+    .loadout-preview figure { border-radius: 5px; border-color: #72f5e65c; box-shadow: inset 0 0 22px #5ff4e70b,0 5px 18px #0007; transition: transform .2s,border-color .2s; }
+    .loadout-preview figure:hover { transform: translateY(-3px); border-color: #72f5e6b8; }
+    .loadout-preview img { background: radial-gradient(ellipse,#183742,#071017 72%); }
+    .eyebrow { color: var(--cyan); font-size: 10px; letter-spacing: .35em; text-transform: uppercase; font-weight: 700; }
+    h1 { font-size: clamp(48px, 7vw, 82px); letter-spacing: -.065em; line-height: .82; margin: 22px 0 17px; }
+    h1 span { color: var(--cyan); }
+    .subtitle { color: #a9bdc1; line-height: 1.65; font-size: 13px; max-width: 370px; margin: 0 auto; }
+    .start {
+      border: 0; background: linear-gradient(110deg, #a5fff4, #54e7d8); color: #061318; padding: 16px 28px; margin-top: 29px;
+      font: 800 11px inherit; letter-spacing: .19em; text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 0 28px #66f3e54a; transition: transform .15s, box-shadow .15s;
+    }
+    .start:hover { transform: translateY(-2px); box-shadow: 0 0 38px #66f3e57a; }
+    .start:disabled { opacity: .6; cursor: wait; transform: none; }
+    .map-controls {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      width: min(100%, 400px); margin: 20px auto 0;
+    }
+    .control-heading {
+      grid-column: 1 / -1; margin: 4px 0 1px; color: #789098; text-align: left;
+      font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+    }
+    .map-button {
+      min-height: 40px; padding: 9px 12px; border: 1px solid #ffffff20; border-radius: 2px;
+      background: #071017a8; color: #bcd1d1; font-family: inherit; font-size: 9px;
+      font-weight: 700; letter-spacing: .1em; line-height: 1.3; text-transform: uppercase; cursor: pointer;
+      transition: border-color .15s, background .15s, color .15s, transform .15s;
+      touch-action: manipulation;
+    }
+    .map-button:hover { transform: translateY(-1px); border-color: #66f3e58a; background: #10242a; color: white; }
+    .map-button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .map-button[aria-pressed="true"] { border-color: #66f3e58a; background: #66f3e512; color: var(--cyan); }
+    .map-select { grid-column: 1 / -1; width: 100%; text-align: left; }
+    .loadout-preview { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 22px; }
+    .loadout-preview figure { margin: 0; overflow: hidden; border: 1px solid #66f3e53b; background: #071017; }
+    .loadout-preview img { display: block; width: 100%; aspect-ratio: 1.7; object-fit: cover; }
+    .loadout-preview figcaption { padding: 7px 6px; color: #94b3b8; font-size: 8px; font-weight: 800; letter-spacing: .14em; text-align: center; text-transform: uppercase; }
+    .map-select option { background: #071017; color: #bcd1d1; }
+    #musicToggle { grid-column: 1 / -1; }
+    .map-status { min-height: 14px; margin-top: 8px; color: var(--cyan); font-size: 9px; }
+    #mapFile { display: none; }
+    .map-library-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; grid-column: 1 / -1; margin-top: 6px; }
+    .map-library-actions .map-button { min-width: 0; }
+    .menu-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .menu-settings #musicToggle { grid-column: auto; }
+    .keys { border-top: 1px solid #ffffff17; margin-top: 30px; padding-top: 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; color: #91a9ad; font-size: 10px; letter-spacing: .06em; }
+    .keys b { color: #e4f2ef; font-weight: 600; }
+    .notice { margin-top: 17px; font-size: 10px; color: #789098; }
+    .controller-status { margin-top: 14px; font-size: 9px; letter-spacing: .12em; color: #789098; text-align: center; }
+    .damage-flash { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse, transparent 40%, #ff203b65 100%); }
+    .damage-flash.show { animation: damage .28s ease-out; }
+    @keyframes damage { 0% { opacity: 1; } 100% { opacity: 0; } }
+    @media (max-width: 600px), (pointer: coarse) {
+      .topbar { top: 17px; left: 16px; right: 16px; }
+      .bottom-left { left: max(16px, env(safe-area-inset-left)); bottom: calc(178px + env(safe-area-inset-bottom)); width: min(150px, 38vw); }
+      .ammo { right: max(16px, env(safe-area-inset-right)); bottom: calc(174px + env(safe-area-inset-bottom)); }
+      .ammo strong { font-size: 29px; }
+      .touch-controls { display: grid; right: max(12px, env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); }
+      .touch-look-area, .touch-joystick { display: block; }
+      .touch-joystick { left: max(22px, env(safe-area-inset-left)); bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .panel { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 26px 22px; display: block; }
+      .menu-head { text-align: center; }
+      .hero-art { min-height: 0; height: clamp(140px, 32vw, 220px); margin: 20px 0; }
+      .menu-action-row { justify-content: center; margin: 18px 0 20px; }
+      .menu-grid { display: block; }
+      .menu-section + .menu-section { margin-top: 10px; }
+      .menu-footer { display: block; }
+      .menu-footer .controller-status { text-align: left; margin-top: 8px; }
+      .select-grid { grid-template-columns: 1fr; }
+      .menu-section { padding: 16px; }
+      .menu-footer .map-status { line-height: 1.5; }
+      h1 { font-size: clamp(49px, 13vw, 72px); margin: 17px 0 12px; }
+      .subtitle { font-size: 12px; }
+      .map-controls { gap: 7px; }
+      .map-button { min-height: 42px; padding: 8px; font-size: 8px; letter-spacing: .07em; }
+    }
+    @media (max-height: 560px) and (orientation: landscape) {
+      .overlay { place-items: start center; }
+      .panel { width: min(960px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 18px 22px; }
+      .hero-art { min-height: 190px; }
+      .menu-action-row { margin: 14px 0 18px; }
+      .menu-grid { gap: 14px; }
+      .menu-section { padding: 16px; }
+    }
+
+    /* Cross-device input and layout hardening */
+    html, body, #game, #game canvas, .hud, .overlay, .touch-look-area, .touch-joystick, .touch-controls {
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    button, select, input { touch-action: manipulation; }
+    .overlay { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    .panel { width: min(100%, 980px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+    .topbar, .bottom-left, .ammo { text-shadow: 0 2px 12px #000; }
+    .topbar { gap: clamp(8px, 2vw, 24px); }
+    .touch-controls button { min-width: 44px; min-height: 44px; font-weight: 900; box-shadow: 0 5px 20px #0009, inset 0 0 14px #66f3e51c; }
+    .touch-look-area::after { content: "DRAG TO AIM"; }
+    @media (max-width: 760px), (pointer: coarse) {
+      .topbar { top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; font-size: 10px; }
+      .brand { font-size: 10px; }
+      .bottom-left { left: 12px; bottom: calc(168px + env(safe-area-inset-bottom)); width: min(145px, 38vw); }
+      .ammo { right: 12px; bottom: calc(168px + env(safe-area-inset-bottom)); }
+      .touch-controls { width: 142px; height: 142px; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+      .touch-joystick { width: 132px; height: 132px; left: max(12px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); }
+      .touch-look-area { top: 64px; bottom: calc(160px + env(safe-area-inset-bottom)); width: 56%; }
+      .panel { padding: clamp(16px, 4vw, 28px); }
+      .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .map-controls { flex-wrap: wrap; }
+    }
+    @media (max-width: 420px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .topbar .score { display: none; }
+      .touch-controls { transform: scale(.92); transform-origin: bottom right; }
+    }
+    @media (orientation: portrait) and (max-width: 760px) {
+      .touch-look-area { width: 52%; }
+    }
+
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <div class="grain"></div>
+  <div class="hud">
+    <div class="topbar">
+      <div class="brand">C / B &nbsp; CYBER BREACH</div>
+      <div class="wave">WAVE<strong id="wave">01</strong></div>
+      <div class="score">ELIMINATED<strong id="score">000</strong></div>
+    </div>
+    <div id="rpgHud" style="position:absolute;left:18px;top:72px;max-width:270px;padding:10px 12px;background:#071017c9;border:1px solid #66f3e54a;color:#bcd1d1;font:10px/1.5 system-ui;letter-spacing:.08em;pointer-events:none"><b id="levelText" style="color:#66f3e5">LEVEL 1 · 0 XP</b><br><span id="questText">Find NEXUS, your signal guide. Press E to talk.</span></div>
+    <div id="dialogueBox" style="display:none;position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:min(90vw,520px);padding:16px 20px;background:#071017ed;border:1px solid #66f3e5;color:#e8fffb;font:14px/1.5 system-ui;pointer-events:auto;text-align:center"></div>
+    <div class="crosshair"></div>
+    <div class="hitmarker" id="hitmarker"></div>
+    <div class="toast" id="toast"></div>
+    <div class="deploy-prompt" id="deployPrompt">MOVE TO POSITION &bull; CLICK TO DEPLOY</div>
+    <div class="pickup-prompt" id="pickupPrompt" aria-live="polite"></div>
+    <div class="bottom-left">
+      <div class="stat-label"><span>Health</span><strong id="healthText">100%</strong></div>
+      <div class="bar"><span id="healthBar"></span></div>
+    </div>
+    <div class="ammo"><span id="weaponName">Pulse Rifle</span><strong id="ammo"><span>12</span><em> / 12</em></strong><span class="reserve" id="reserveAmmo">48 in reserve</span></div>
+    <div class="touch-look-area" id="touchLookArea" aria-label="Drag to aim"></div>
+    <div class="touch-joystick" id="touchJoystick" role="application" aria-label="Touch joystick to move">
+      <div class="touch-joystick-knob" id="touchJoystickKnob"></div>
+    </div>
+    <div class="touch-controls" id="touchControls" aria-label="Game controls">
+      <button id="touchY" type="button" aria-label="Y: reload">Y</button>
+      <button id="touchX" type="button" aria-label="X: pick up item">X</button>
+      <button id="touchB" type="button" aria-label="B: shoot">B</button>
+      <button id="touchA" type="button" aria-label="A: jump">A</button>
+      <button id="touchTalk" type="button" aria-label="Talk or interact">E</button>
+    </div>
+  </div>
+  <div class="damage-flash" id="damageFlash"></div>
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="menu-head">
+        <div class="eyebrow">MAIN MENU &nbsp; / &nbsp; SECTOR 07</div>
+        <h1>CYBER<br><span>BREACH</span></h1>
+        <p class="subtitle">The relay is dark. The city is crawling with Enforcers. Build your loadout and take the sector back.</p>
+      </div>
+      <div class="hero-art"><img src="assets/menu-hero.svg" alt="Cyberworld skyline under attack by a robot Enforcer"></div>
+      <div class="menu-action-row"><button class="start" id="startButton">Start Campaign</button><div class="deploy-label">FIRST-PERSON<br>STORY CAMPAIGN</div></div>
+      <div class="menu-grid">
+       <section class="menu-section loadout-section" aria-label="Campaign loadout">
+        <h2 class="section-title">Prepare Your Loadout</h2>
+        <div class="select-grid">
+        <label for="pilotSelect">Pilot<select class="map-button map-select" id="pilotSelect"><option value="cyber">Cyber Ranger</option><option value="vanguard">Vanguard · Armor</option><option value="phantom">Phantom · Overdrive</option></select></label>
+        <label for="weaponSelect">Weapon<select class="map-button map-select" id="weaponSelect"><option value="pulse">Pulse Rifle</option><option value="smg">Arc SMG · Rapid</option><option value="scatter">Scattergun · Heavy</option></select></label>
+        <label for="gearSelect">Gear<select class="map-button map-select" id="gearSelect"><option value="standard">Standard Rig</option><option value="medic">Medic Pack · Health</option><option value="runner">Runner Boots · Speed</option></select></label>
+        </div>
+        <div class="loadout-preview" aria-label="Selected loadout artwork">
+          <figure><img id="pilotPreview" src="assets/pilot-cyber.svg" alt="Cyber Ranger preview"><figcaption>Pilot</figcaption></figure>
+          <figure><img id="weaponPreview" src="assets/weapon-pulse.svg" alt="Pulse Rifle preview"><figcaption>Weapon</figcaption></figure>
+          <figure><img id="gearPreview" src="assets/gear-standard.svg" alt="Standard Rig preview"><figcaption>Gear</figcaption></figure>
+        </div>
+       </section>
+       <section class="menu-section mission-section" aria-label="Mission and settings">
+        <h2 class="section-title">Mission Brief</h2>
+        <div class="mission-meta">Campaign 01 &nbsp; / &nbsp; Restore the Relay</div>
+        <p class="mission-copy">Find NEXUS, recover the access key, then shut down the Enforcer command core.</p>
+        <label class="control-heading" for="mapSelect">Choose Drop Zone</label>
+        <select class="map-button map-select" id="mapSelect" aria-label="Select a built-in or saved map">
+          <optgroup label="Available Maps">
+            <option value="simple">Training Arena · Compact</option>
+            <option value="large">Warzone · 110 x 110</option>
+            <option value="map-neon-pvp" data-map-url="assets/maps/free-map-pvp-fps-neon.glb" data-map-target-dimension="38">Neon PvP Plaza</option>
+            <option value="map-city-future" data-map-url="assets/maps/city-future-neon.glb" data-map-target-dimension="38">Future Neon City</option>
+            <option value="map-neon-arena" data-map-url="assets/maps/top-map-for-pvp-game-neon.glb" data-map-target-dimension="38">Neon PvP Arena</option>
+            <option value="map-neon-building" data-map-url="assets/maps/neon-drenched-building.glb" data-map-target-dimension="38">Neon Building</option>
+            <option value="map-cyberpunk-city" data-map-url="assets/maps/cyberpunk-city-map.glb" data-map-target-dimension="38">Cyberpunk City</option>
+            <option value="map-warface-villa" data-map-url="assets/maps/map-warface-villa.glb" data-map-target-dimension="38">Warface Villa</option>
+          </optgroup>
+          <option value="custom">＋ Import Map (.glb / .zip)…</option>
+          <optgroup id="savedMapsGroup" label="Saved Maps">
+            <option value="" disabled>No saved maps yet</option>
+          </optgroup>
+        </select>
+        <div class="map-library-actions">
+          <button class="map-button" id="importMapButton" type="button">Import Map (.glb / .zip)</button>
+          <button class="map-button" id="deleteLibraryMap" type="button" disabled>Delete Saved Map</button>
+        </div>
+        <div class="control-heading">Game Settings</div>
+        <div class="menu-settings"><button class="map-button" id="configureControls">Controls</button><button class="map-button" id="musicToggle" aria-pressed="true">Music: on</button></div>
+        <input id="mapFile" type="file" accept=".glb,.zip">
+       </section>
+      </div>
+      <div class="menu-footer"><div class="map-status" id="mapStatus" aria-live="polite">Training Arena selected. Select Start Game to deploy.</div><div class="controller-status" id="controllerStatus">Controller: waiting for input</div></div>
+      <details class="controls-details"><summary>View controls &amp; shortcuts</summary><div class="keys">
+        <span><b>W A S D / D-PAD / LEFT STICK</b> move</span><span><b>STICK / MOUSE / DRAG</b> aim</span><span><b>B / CLICK</b> fire</span><span><b>A / J</b> jump</span><span><b>Y / R</b> reload</span><span><b>SPACE</b> switch weapon</span><span><b>X</b> pick up aimed item</span><span><b>SHIFT</b> toggle sprint</span><span><b>TOUCH: LEFT JOYSTICK / RIGHT DRAG</b> move / aim</span>
+      </div></details>
+      <div class="notice">For GitHub Pages, upload <b>index.html</b> with the complete <b>assets</b> folder. Keep the folder structure intact.</div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+    import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
+
+    const root = document.querySelector("#game");
+    const overlay = document.querySelector("#overlay");
+    const startButton = document.querySelector("#startButton");
+    const pilotSelect = document.querySelector("#pilotSelect");
+    const weaponSelect = document.querySelector("#weaponSelect");
+    const gearSelect = document.querySelector("#gearSelect");
+    const previewMap = { pilot: {cyber:"pilot-cyber",vanguard:"pilot-vanguard",phantom:"pilot-phantom"}, weapon:{pulse:"weapon-pulse",smg:"weapon-smg",scatter:"weapon-scatter"}, gear:{standard:"gear-standard",medic:"gear-medic",runner:"gear-runner"} };
+    for (const [select, type, image] of [[pilotSelect,"pilot",document.querySelector("#pilotPreview")],[weaponSelect,"weapon",document.querySelector("#weaponPreview")],[gearSelect,"gear",document.querySelector("#gearPreview")]]) {
+      select.addEventListener("change", () => { image.src = `assets/${previewMap[type][select.value]}.svg`; image.alt = `${select.selectedOptions[0].textContent} preview`; });
+    }
+    const healthBar = document.querySelector("#healthBar");
+    const healthText = document.querySelector("#healthText");
+    const ammoText = document.querySelector("#ammo");
+    const weaponNameText = document.querySelector("#weaponName");
+    const reserveAmmoText = document.querySelector("#reserveAmmo");
+    const scoreText = document.querySelector("#score");
+    const waveText = document.querySelector("#wave");
+    const hitmarker = document.querySelector("#hitmarker");
+    const damageFlash = document.querySelector("#damageFlash");
+    const toast = document.querySelector("#toast");
+    const deployPrompt = document.querySelector("#deployPrompt");
+    const pickupPrompt = document.querySelector("#pickupPrompt");
+    const touchControls = document.querySelector("#touchControls");
+    const touchJoystick = document.querySelector("#touchJoystick");
+    const touchJoystickKnob = document.querySelector("#touchJoystickKnob");
+    const touchLookArea = document.querySelector("#touchLookArea");
+    const mapSelect = document.querySelector("#mapSelect");
+    const configureControlsButton = document.querySelector("#configureControls");
+    const musicToggleButton = document.querySelector("#musicToggle");
+    const mapFile = document.querySelector("#mapFile");
+    const importMapButton = document.querySelector("#importMapButton");
+    const mapStatus = document.querySelector("#mapStatus");
+    const savedMapsGroup = document.querySelector("#savedMapsGroup");
+    const deleteLibraryMapButton = document.querySelector("#deleteLibraryMap");
+    const controllerStatus = document.querySelector("#controllerStatus");
+    let robotPackLoaded = false, gunPackLoaded = false, nexusLoaded = false, assetLoadFailed = false;
+    const requiredGameAssetsReady = () => robotPackLoaded && gunPackLoaded && nexusLoaded && !assetLoadFailed;
+    startButton.disabled = true;
+    mapStatus.textContent = "Loading robot and weapon GLB packs…";
+    function updatePackLoadState() {
+      if (requiredGameAssetsReady()) {
+        startButton.disabled = false;
+        mapStatus.textContent = `Robot, weapon, and NEXUS assets loaded (${enemyModelVariants.length} robot variants). Select Start Campaign to play.`;
+      }
+    }
+
+    // Lightweight built-in red robot enemies are used for this GitHub-friendly build.
+    // The large Enforcer GLB pack is intentionally excluded from this distribution.
+    // Live enemies are assembled procedurally in makeEnemy(), keeping spawns reliable
+    // without requiring a separate character-model download.
+    const enemyModelVariants = [];
+    robotPackLoaded = true;
+    updatePackLoadState();
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x071017);
+    scene.fog = new THREE.Fog(0x071017, 20, 54);
+    const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.1, 100);
+    camera.rotation.order = "YXZ";
+    camera.position.set(0, 1.7, 8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "low-power" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = false;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    root.appendChild(renderer.domElement);
+
+    const hemisphereLight = new THREE.HemisphereLight(0x9bdedb, 0x18202b, 1.5);
+    scene.add(hemisphereLight);
+    const keyLight = new THREE.DirectionalLight(0xc8fff5, 2.2);
+    keyLight.position.set(-7, 12, 5);
+    scene.add(keyLight);
+
+    const arenaRoot = new THREE.Group();
+    scene.add(arenaRoot);
+
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x18252c, roughness: .8, metalness: .22 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    arenaRoot.add(floor);
+
+    const grid = new THREE.GridHelper(40, 40, 0x267d7b, 0x1a4148);
+    grid.position.y = .012;
+    grid.material.transparent = true;
+    grid.material.opacity = .42;
+    arenaRoot.add(grid);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x18262e, roughness: .68, metalness: .35 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x29bcb6, emissive: 0x087b76, emissiveIntensity: 1.5, roughness: .35 });
+    function box(x, y, z, sx, sy, sz, material, cast = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = true;
+      arenaRoot.add(mesh);
+      return mesh;
+    }
+    // Modular arena walls and illuminated edge strips.
+    box(0, 2, -20, 40, 4, .8, wallMat);
+    box(0, 2, 20, 40, 4, .8, wallMat);
+    box(-20, 2, 0, .8, 4, 40, wallMat);
+    box(20, 2, 0, .8, 4, 40, wallMat);
+    box(0, 3.93, -19.55, 39, .07, .08, trimMat, false);
+    box(0, 3.93, 19.55, 39, .07, .08, trimMat, false);
+    box(-19.55, 3.93, 0, .08, .07, 39, trimMat, false);
+    box(19.55, 3.93, 0, .08, .07, 39, trimMat, false);
+
+    const obstacleMat = new THREE.MeshStandardMaterial({ color: 0x26373e, roughness: .62, metalness: .4 });
+    const obstacleTrim = new THREE.MeshStandardMaterial({ color: 0x36545a, emissive: 0x092b2c, emissiveIntensity: .8, metalness: .55 });
+    const obstacles = [
+      [-9, -7, 2.8, 1.3, 2.2], [8, -8, 2.8, 1.3, 2.2],
+      [-9, 7, 2.8, 1.3, 2.2], [9, 7, 2.8, 1.3, 2.2],
+      [0, -11, 3.4, 1.5, 1.7], [-4, 1, 2.3, 1.1, 2.2],
+      [5, 2, 2.3, 1.1, 2.2], [0, 11, 3.8, 1.3, 1.8]
+    ];
+    const arenaBlockers = obstacles.map(([x, z, width, height, depth]) => ({
+      minX: x - width / 2,
+      maxX: x + width / 2,
+      minZ: z - depth / 2,
+      maxZ: z + depth / 2
+    }));
+    for (const [x, z, w, h, d] of obstacles) {
+      box(x, h / 2, z, w, h, d, obstacleMat);
+      box(x, h + .035, z, w + .08, .07, d + .08, obstacleTrim, false);
+    }
+
+    // Stylized first-person pulse carbine, assembled from simple reusable shapes.
+    const gun = new THREE.Group();
+    const gunDark = new THREE.MeshStandardMaterial({ color: 0x172229, metalness: .78, roughness: .25 });
+    const gunEdge = new THREE.MeshStandardMaterial({ color: 0x59dcd0, emissive: 0x147f7a, emissiveIntensity: 1.8, metalness: .45, roughness: .28 });
+    const weaponModels = {};
+    function addGunPart(model, geometry, material, x, y, z, rotationX = 0) {
+      const part = new THREE.Mesh(geometry, material);
+      part.position.set(x, y, z);
+      part.rotation.x = rotationX;
+      model.add(part);
+    }
+    function makeGunModel(name, parts) {
+      const model = new THREE.Group();
+      parts(model);
+      model.visible = name === "pulse";
+      gun.add(model);
+      weaponModels[name] = model;
+    }
+    makeGunModel("pulse", model => {
+      addGunPart(model, new THREE.BoxGeometry(.24, .2, .62), gunDark, .32, -.27, -.55);
+      addGunPart(model, new THREE.CylinderGeometry(.045, .055, .42, 8), gunDark, .32, -.22, -.98, Math.PI / 2);
+      addGunPart(model, new THREE.BoxGeometry(.2, .16, .3), gunDark, .32, -.3, -.12);
+      addGunPart(model, new THREE.BoxGeometry(.14, .28, .2), gunDark, .32, -.47, -.57, -.12);
+      addGunPart(model, new THREE.BoxGeometry(.1, .035, .46), gunEdge, .32, -.145, -.61);
+      addGunPart(model, new THREE.BoxGeometry(.1, .13, .12), gunDark, .32, -.055, -.54);
+      addGunPart(model, new THREE.TorusGeometry(.052, .018, 6, 12), gunEdge, .32, -.22, -1.18, Math.PI / 2);
+      addGunPart(model, new THREE.BoxGeometry(.035, .07, .36), gunEdge, .445, -.27, -.63);
+      addGunPart(model, new THREE.BoxGeometry(.13, .045, .28), gunEdge, .32, -.18, -.56);
+      addGunPart(model, new THREE.BoxGeometry(.12, .23, .15), gunDark, .32, -.42, -.42, -.18);
+    });
+    makeGunModel("smg", model => {
+      addGunPart(model, new THREE.BoxGeometry(.27, .2, .46), gunDark, .32, -.27, -.5);
+      addGunPart(model, new THREE.CylinderGeometry(.038, .045, .34, 8), gunDark, .32, -.22, -.89, Math.PI / 2);
+      addGunPart(model, new THREE.BoxGeometry(.12, .24, .15), gunEdge, .32, -.45, -.43);
+      addGunPart(model, new THREE.BoxGeometry(.2, .14, .18), gunDark, .32, -.3, -.15);
+      addGunPart(model, new THREE.BoxGeometry(.08, .045, .32), gunEdge, .32, -.14, -.53);
+      addGunPart(model, new THREE.BoxGeometry(.1, .12, .1), gunDark, .32, -.06, -.46);
+      addGunPart(model, new THREE.BoxGeometry(.1, .18, .08), gunEdge, .32, -.42, -.7);
+    });
+    makeGunModel("scatter", model => {
+      addGunPart(model, new THREE.BoxGeometry(.3, .22, .62), gunDark, .32, -.28, -.58);
+      for (const x of [.255, .385]) {
+        addGunPart(model, new THREE.CylinderGeometry(.046, .05, .72, 8), gunDark, x, -.22, -1.13, Math.PI / 2);
+        addGunPart(model, new THREE.TorusGeometry(.052, .014, 6, 10), gunEdge, x, -.22, -1.51, Math.PI / 2);
+      }
+      addGunPart(model, new THREE.BoxGeometry(.2, .17, .32), gunEdge, .32, -.42, -.83);
+      addGunPart(model, new THREE.BoxGeometry(.14, .28, .2), gunDark, .32, -.5, -.48);
+      addGunPart(model, new THREE.BoxGeometry(.2, .15, .24), gunDark, .32, -.31, -.15);
+    });
+    // Keep the first-person weapons procedural and explicitly built along local -Z.
+    // The imported Sketchfab gun pack has inconsistent local forward axes across
+    // its models; detaching those nodes from the GLTF scene can reverse the barrel.
+    // The camera looks down local -Z, so these models reliably point where the
+    // crosshair aims and the firing ray travels.
+    gunPackLoaded = true;
+    updatePackLoadState();
+    camera.add(gun);
+    scene.add(camera);
+
+    const weaponTypes = {
+      pulse: { name: "Pulse Rifle", clipSize: 12, fireDelay: .22, damage: 1 },
+      smg: { name: "Arc SMG", clipSize: 24, fireDelay: .085, damage: 1 },
+      scatter: { name: "Scattergun", clipSize: 6, fireDelay: .62, damage: 2 }
+    };
+    const weaponInventory = {
+      pulse: { unlocked: true, clip: 12, reserve: 48 },
+      smg: { unlocked: false, clip: 0, reserve: 0 },
+      scatter: { unlocked: false, clip: 0, reserve: 0 }
+    };
+    let equippedWeapon = "pulse";
+    const pickups = [];
+    const pickupRaycaster = new THREE.Raycaster();
+    const player = { health: 100, score: 0, wave: 1, yaw: 0, pitch: 0, verticalVelocity: 0, grounded: true, alive: true };
+    const rpgSave = JSON.parse(localStorage.getItem("cyberBreachRPG") || '{"level":1,"xp":0,"questStage":0,"questKills":0}');
+    const questText = document.querySelector("#questText");
+    const levelText = document.querySelector("#levelText");
+    const dialogueBox = document.querySelector("#dialogueBox");
+    const nexus = new THREE.Group();
+    let nexusCharacter = null;
+    let nexusTarget = null;
+    let nexusWanderTimer = 0;
+    const nexusMat = new THREE.MeshStandardMaterial({color:0x152b35,metalness:.65,roughness:.3});
+    const nexusGlow = new THREE.MeshStandardMaterial({color:0x54f4e4,emissive:0x15998e,emissiveIntensity:2});
+    const nexusBody = new THREE.Mesh(new THREE.CapsuleGeometry(.34,.9,4,8),nexusMat); nexusBody.position.y=1; nexus.add(nexusBody);
+    const nexusHead = new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),nexusMat); nexusHead.position.y=1.78; nexus.add(nexusHead);
+    const nexusVisor = new THREE.Mesh(new THREE.BoxGeometry(.43,.1,.12),nexusGlow); nexusVisor.position.set(0,1.8,-.2); nexus.add(nexusVisor);
+    const nexusBeacon = new THREE.Mesh(new THREE.TorusGeometry(.48,.035,6,24),nexusGlow); nexusBeacon.rotation.x=Math.PI/2; nexusBeacon.position.y=.08; nexus.add(nexusBeacon); scene.add(nexus);
+    let nexusMixer = null;
+    function installNexusCharacter(gltf){
+      if(nexusCharacter)return;
+      const model=gltf.scene;
+      model.position.set(0,0,0);
+      model.updateMatrixWorld(true);
+      const initialBounds=new THREE.Box3().setFromObject(model);
+      const initialSize=initialBounds.getSize(new THREE.Vector3());
+      const footprint=Math.max(initialSize.x,initialSize.z,.01);
+      model.scale.setScalar(1.35/footprint);
+      model.position.set(0,0,0);
+      model.updateMatrixWorld(true);
+      const fittedBounds=new THREE.Box3().setFromObject(model);
+      const center=fittedBounds.getCenter(new THREE.Vector3());
+      model.position.set(-center.x,-fittedBounds.min.y,-center.z);
+      model.traverse(part=>{if(part.isMesh){part.castShadow=true;part.receiveShadow=true;}});
+      nexusCharacter=model;
+      nexus.add(model);
+      if(gltf.animations?.length){nexusMixer=new THREE.AnimationMixer(model);nexusMixer.clipAction(gltf.animations[0]).play();}
+      nexusBody.visible=false;nexusHead.visible=false;nexusVisor.visible=false;
+      nexusLoaded=true;
+      updatePackLoadState();
+    }
+    new GLTFLoader().load("assets/autonomous_robot_sweeper.glb",gltf=>installNexusCharacter(gltf),undefined,error=>{
+      assetLoadFailed=true;
+      mapStatus.textContent="Could not load assets/autonomous_robot_sweeper.glb. Keep it beside index.html.";
+      console.error(error);
+      updatePackLoadState();
+    });
+    function updateNexus(delta,elapsed){
+      if(!active||!nexus.visible)return;
+      nexusWanderTimer-=delta;
+      if(!nexusTarget||nexusWanderTimer<=0||Math.hypot(nexusTarget.x-nexus.position.x,nexusTarget.z-nexus.position.z)<.65){
+        const spot=randomOpenMapSpot(0,nexus.position.x,nexus.position.z);
+        nexusTarget=new THREE.Vector3(spot.x,spot.y,spot.z);nexusWanderTimer=5+Math.random()*5;
+      }
+      const dx=nexusTarget.x-nexus.position.x,dz=nexusTarget.z-nexus.position.z,d=Math.hypot(dx,dz);
+      if(d>.05){const step=Math.min(d,delta*.75);const nx=nexus.position.x+dx/d*step,nz=nexus.position.z+dz/d*step;if(!isBlockedAt(nexus.position.x,nexus.position.z,nx,nz,.32,0,null,false)){nexus.position.x=nx;nexus.position.z=nz;nexus.rotation.y=Math.atan2(-dx,-dz);}}
+      nexus.position.y=nexusTarget.y||0;nexusBeacon.rotation.z+=delta*.8;if(nexusMixer)nexusMixer.update(delta);
+      if(rpgSave.questStage===0||rpgSave.questStage===2){const distance=Math.round(Math.hypot(camera.position.x-nexus.position.x,camera.position.z-nexus.position.z));const goal=rpgSave.questStage===0?"Find NEXUS":"Return to NEXUS";questText.textContent=`${goal} · ${distance}m`;}
+    }
+    function refreshRpgHud(){ levelText.textContent=`LEVEL ${rpgSave.level} · ${rpgSave.xp} XP`; questText.textContent=rpgSave.questStage===0?"Find NEXUS and learn what happened to the relay.":rpgSave.questStage===1?`QUEST: Defeat Enforcers (${rpgSave.questKills}/5)`:rpgSave.questStage===2?"QUEST: Return to NEXUS for your reward.":"QUEST COMPLETE: The relay is yours. Find the command core."; localStorage.setItem("cyberBreachRPG",JSON.stringify(rpgSave)); }
+    function addXP(amount){rpgSave.xp+=amount; while(rpgSave.xp>=rpgSave.level*100){rpgSave.xp-=rpgSave.level*100;rpgSave.level++;announce(`LEVEL UP — LEVEL ${rpgSave.level}`);} refreshRpgHud();}
+    function interactRPG(){if(!active)return; const d=Math.hypot(camera.position.x-nexus.position.x,camera.position.z-nexus.position.z); if(d>4){announce("Move closer to NEXUS");return;} if(rpgSave.questStage===0){rpgSave.questStage=1;dialogueBox.textContent="NEXUS: The Enforcers seized the relay. Clear five units and bring me the access key. The command core is hiding behind them.";} else if(rpgSave.questStage===1&&rpgSave.questKills>=5){rpgSave.questStage=2;dialogueBox.textContent="NEXUS: You recovered the key. The uplink is open. Take this combat upgrade and shut down the core.";} else if(rpgSave.questStage===2){rpgSave.questStage=3;addXP(150);player.health=Math.min(150,player.health+50);dialogueBox.textContent="NEXUS: Upgrade installed. The command core is marked on your HUD. Keep moving, Ranger.";} else {dialogueBox.textContent="NEXUS: The core is still active. Keep clearing Enforcers and survive the next wave.";} dialogueBox.style.display="block"; refreshRpgHud(); setTimeout(()=>dialogueBox.style.display="none",5200);}
+    refreshRpgHud();
+    const campaign = { maxWave: 4, pilot: "cyber", gear: "standard" };
+    const keys = new Set();
+    const enemies = [];
+    const enemyMaterial = new THREE.MeshStandardMaterial({ color: 0x632937, emissive: 0x260912, emissiveIntensity: .8, roughness: .34, metalness: .72 });
+    const robotDark = new THREE.MeshStandardMaterial({ color: 0x18272c, roughness: .3, metalness: .82 });
+    const robotArmor = new THREE.MeshStandardMaterial({ color: 0x9c3547, emissive: 0x360b17, emissiveIntensity: .45, roughness: .28, metalness: .7 });
+    const robotTrim = new THREE.MeshStandardMaterial({ color: 0xff5968, emissive: 0xba2038, emissiveIntensity: 1.8, roughness: .25, metalness: .45 });
+    const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xffd5a0 });
+    const viewArmor = new THREE.MeshStandardMaterial({ color: 0x26373e, roughness: .42, metalness: .72 });
+    const viewTrim = new THREE.MeshStandardMaterial({ color: 0x42cfc4, emissive: 0x0b625d, emissiveIntensity: 1.1, roughness: .3, metalness: .6 });
+    const viewArms = new THREE.Group();
+    camera.add(viewArms);
+    function makeViewArm(side) {
+      const arm = new THREE.Group();
+      arm.position.set(side > 0 ? .5 : -.42, -.5, side > 0 ? -.13 : -.3);
+      const addArmPart = (geometry, material, x, y, z) => {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        arm.add(mesh);
+      };
+      addArmPart(new THREE.BoxGeometry(.24, .24, .32), viewArmor, 0, -.03, -.02);
+      addArmPart(new THREE.BoxGeometry(.18, .19, .4), viewArmor, side > 0 ? -.1 : .16, .1, -.28);
+      addArmPart(new THREE.BoxGeometry(.2, .14, .18), viewTrim, side > 0 ? -.18 : .38, .16, -.48);
+      addArmPart(new THREE.BoxGeometry(.08, .07, .08), robotDark, side > 0 ? -.18 : .38, .16, -.58);
+      viewArms.add(arm);
+      return arm;
+    }
+    const playerArms = [makeViewArm(-1), makeViewArm(1)];
+    const raycaster = new THREE.Raycaster();
+    const collisionRaycaster = new THREE.Raycaster();
+    const mapCollisionMaterial = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    const mapCollisionMeshes = [];
+    const mapCollisionBounds = [];
+    const nearbyMapCollisionMeshes = [];
+    const collisionSweepBox = new THREE.Box3();
+    const collisionDirection = new THREE.Vector3();
+    const collisionNormal = new THREE.Vector3();
+    const enemyProjectiles = [];
+    const enemyProjectileGeometry = new THREE.SphereGeometry(.075, 8, 8);
+    const enemyProjectileMaterial = new THREE.MeshBasicMaterial({ color: 0xff5d46 });
+    const playerRadius = .22;
+    let mapMoveBounds = null;
+    let mapSpawnX = 0;
+    let mapSpawnZ = 8;
+    const clock = new THREE.Clock();
+    let active = false;
+    let enemiesDeployed = false;
+    let spawnShield = 0;
+    let lastMouseX = null;
+    let lastMouseY = null;
+    let firing = false;
+    const touchMove = { x: 0, y: 0 };
+    let touchMovePointerId = null;
+    let touchLookPointerId = null;
+    let lastTouchLookX = null;
+    let lastTouchLookY = null;
+    let sprintToggled = false;
+    let controllerStatusTimer = 0;
+    let fireCooldown = 0;
+    let spawnDelay = 0;
+    let pickupRespawnTimer = 0;
+    let gunKick = 0;
+    let walkPhase = 0;
+    let lastInputTime = 0;
+    let audioContext;
+    let musicEnabled = true;
+    const backgroundMusic = new Audio("./music.mp3");
+    backgroundMusic.loop = true;
+    backgroundMusic.preload = "auto";
+    backgroundMusic.volume = 0.35;
+    let gamepadButtonStates = [];
+    let gamepadFiring = false;
+    const defaultGamepadButtons = {
+      jump: 0,
+      fire: 1,
+      sprint: 10,
+      reload: 3,
+      pickup: 2,
+      start: 9
+    };
+    let gamepadButtons = { ...defaultGamepadButtons };
+    try {
+      const savedButtons = JSON.parse(localStorage.getItem("cyberBreachGamepadButtonsV2"));
+      if (savedButtons && typeof savedButtons === "object") {
+        gamepadButtons = { ...defaultGamepadButtons, ...savedButtons };
+        if (savedButtons.pickup === undefined && gamepadButtons.sprint === 2) gamepadButtons.sprint = 10;
+      }
+    } catch {}
+    let remapActions = [];
+    let remapIndex = 0;
+    let arenaScale = 1;
+    let mapRoot = null;
+    let mapLoadId = 0;
+    let mapTopY = 20;
+    let mapBottomY = -20;
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/libs/draco/");
+
+    function belongsToDoor(object) {
+      for (let current = object; current && current !== mapRoot; current = current.parent) {
+        if (/door/i.test(current.name)) return true;
+      }
+      return false;
+    }
+
+    function installLoadedMap(gltf, name, currentLoad, targetDimension = 38) {
+      if (currentLoad !== mapLoadId) return;
+      clearPickups();
+      if (mapRoot) scene.remove(mapRoot);
+      mapRoot = gltf.scene;
+      const bounds = new THREE.Box3().setFromObject(mapRoot);
+      const size = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
+      const maxDimension = Math.max(size.x, size.z) || size.y;
+      const scale = maxDimension > 0 ? targetDimension / maxDimension : 1;
+      mapRoot.scale.multiplyScalar(scale);
+      mapRoot.position.x -= center.x * scale;
+      mapRoot.position.z -= center.z * scale;
+      mapRoot.updateMatrixWorld(true);
+      const scaledBounds = new THREE.Box3().setFromObject(mapRoot);
+      let groundY = scaledBounds.min.y;
+      let groundArea = 0;
+      let walkableBounds = null;
+      mapRoot.traverse(object => {
+        if (!object.isMesh) return;
+        const meshBounds = new THREE.Box3().setFromObject(object);
+        const width = meshBounds.max.x - meshBounds.min.x;
+        const depth = meshBounds.max.z - meshBounds.min.z;
+        const thickness = meshBounds.max.y - meshBounds.min.y;
+        const area = width * depth;
+        const namedWalkable = /ground|floor|road|street|terrain|landscape|island|platform/i.test(object.name);
+        const isBroadSurface = area >= 16 && thickness <= Math.max(.5, Math.max(width, depth) * .06);
+        if ((!namedWalkable && !isBroadSurface) || area < groundArea || area < 1 ||
+          thickness > Math.max(1, Math.max(width, depth) * .1)) return;
+        groundArea = area;
+        walkableBounds = meshBounds;
+        groundY = meshBounds.max.y;
+      });
+      mapRoot.position.y -= groundY;
+      mapRoot.updateMatrixWorld(true);
+      hemisphereLight.intensity = 1.35;
+      keyLight.intensity = 2.25;
+      const worldBounds = new THREE.Box3().setFromObject(mapRoot);
+      mapTopY = worldBounds.max.y;
+      mapBottomY = worldBounds.min.y;
+      const movementBounds = walkableBounds || worldBounds;
+      mapMoveBounds = {
+        minX: movementBounds.min.x + playerRadius,
+        maxX: movementBounds.max.x - playerRadius,
+        minZ: movementBounds.min.z + playerRadius,
+        maxZ: movementBounds.max.z - playerRadius
+      };
+      mapSpawnX = (worldBounds.min.x + worldBounds.max.x) / 2;
+      mapSpawnZ = (worldBounds.min.z + worldBounds.max.z) / 2;
+      mapCollisionMeshes.length = 0;
+      mapCollisionBounds.length = 0;
+      mapRoot.traverse(object => {
+        if (object.isMesh) {
+          object.castShadow = false;
+          object.receiveShadow = false;
+          if (belongsToDoor(object)) return;
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          if (materials.length && materials.every(material => material.transparent || material.opacity < .5)) return;
+          const meshBounds = new THREE.Box3().setFromObject(object);
+          if (meshBounds.max.y - meshBounds.min.y < .04) return;
+          const collider = new THREE.Mesh(object.geometry, mapCollisionMaterial);
+          collider.matrixAutoUpdate = false;
+          collider.matrix.copy(object.matrixWorld);
+          collider.updateMatrixWorld(true);
+          mapCollisionMeshes.push(collider);
+          mapCollisionBounds.push(meshBounds);
+        }
+      });
+      scene.add(mapRoot);
+      arenaRoot.visible = false;
+      const spawn = findMapSpawn();
+      mapSpawnX = spawn.x;
+      mapSpawnZ = spawn.z;
+      const spawnFloor = mapSurfaceHeightAt(mapSpawnX, mapSpawnZ);
+      camera.position.set(mapSpawnX, (spawnFloor ?? 0) + 1.7, mapSpawnZ);
+      mapStatus.textContent = `${name} ready. Click Start Game to play.`;
+      startButton.disabled = !requiredGameAssetsReady();
+    }
+
+    function reportMapLoadError(error, name, currentLoad) {
+      if (currentLoad !== mapLoadId) return;
+      console.error("Map load failed:", error);
+      mapStatus.textContent = `Could not load ${name}: ${error?.message || "unsupported or invalid map file."}`;
+      startButton.disabled = !requiredGameAssetsReady();
+    }
+
+    function useDownloadedMap(url, name, targetDimension = 38) {
+      const currentLoad = ++mapLoadId;
+      startButton.disabled = true;
+      mapStatus.textContent = `Loading ${name}...`;
+      if (location.protocol === "file:") {
+        reportMapLoadError(new Error("Open Start Cyber Breach.command to load maps and 3D assets."), name, currentLoad);
+        return;
+      }
+      const loader = new GLTFLoader();
+      loader.setDRACOLoader(dracoLoader);
+      loader.load(url, gltf => {
+        installLoadedMap(gltf, name, currentLoad, targetDimension);
+      }, event => {
+        if (currentLoad !== mapLoadId || !event.lengthComputable) return;
+        const progress = Math.round(event.loaded / event.total * 100);
+        mapStatus.textContent = `Loading ${name}... ${progress}%`;
+      }, error => {
+        reportMapLoadError(error, name, currentLoad);
+      });
+    }
+
+    async function extractGlbFromZip(file) {
+      const tailStart = Math.max(0, file.size - 65557);
+      const tailBuffer = await file.slice(tailStart).arrayBuffer();
+      const tail = new DataView(tailBuffer);
+      let endRecord = -1;
+      for (let offset = tail.byteLength - 22; offset >= 0; offset--) {
+        if (tail.getUint32(offset, true) === 0x06054b50 &&
+          offset + 22 + tail.getUint16(offset + 20, true) === tail.byteLength) {
+          endRecord = offset;
+          break;
+        }
+      }
+      if (endRecord < 0) throw new Error("ZIP end directory not found.");
+
+      const entryCount = tail.getUint16(endRecord + 10, true);
+      const directorySize = tail.getUint32(endRecord + 12, true);
+      const directoryOffset = tail.getUint32(endRecord + 16, true);
+      if (entryCount === 0xffff || directorySize === 0xffffffff || directoryOffset === 0xffffffff) {
+        throw new Error("ZIP64 archives are not supported.");
+      }
+      if (directoryOffset + directorySize > file.size) throw new Error("ZIP directory is invalid.");
+
+      const directoryBuffer = await file.slice(directoryOffset, directoryOffset + directorySize).arrayBuffer();
+      const directory = new DataView(directoryBuffer);
+      const decoder = new TextDecoder();
+      const candidates = [];
+      let cursor = 0;
+      for (let index = 0; index < entryCount; index++) {
+        if (cursor + 46 > directory.byteLength || directory.getUint32(cursor, true) !== 0x02014b50) {
+          throw new Error("ZIP directory entry is invalid.");
+        }
+        const flags = directory.getUint16(cursor + 8, true);
+        const method = directory.getUint16(cursor + 10, true);
+        const compressedSize = directory.getUint32(cursor + 20, true);
+        const uncompressedSize = directory.getUint32(cursor + 24, true);
+        const nameLength = directory.getUint16(cursor + 28, true);
+        const extraLength = directory.getUint16(cursor + 30, true);
+        const commentLength = directory.getUint16(cursor + 32, true);
+        const localOffset = directory.getUint32(cursor + 42, true);
+        const entryEnd = cursor + 46 + nameLength + extraLength + commentLength;
+        if (entryEnd > directory.byteLength) throw new Error("ZIP directory entry is truncated.");
+        const nameBytes = new Uint8Array(directoryBuffer, cursor + 46, nameLength);
+        const name = decoder.decode(nameBytes);
+        if (/\.glb$/i.test(name)) candidates.push({ name, flags, method, compressedSize, uncompressedSize, localOffset });
+        cursor = entryEnd;
+      }
+      candidates.sort((a, b) => Number(/(^|\/)scene\.glb$/i.test(b.name)) - Number(/(^|\/)scene\.glb$/i.test(a.name)));
+      const model = candidates[0];
+      if (!model) throw new Error("No .glb model found in this ZIP.");
+      if (model.flags & 1) throw new Error("Encrypted ZIP entries are not supported.");
+      if (model.compressedSize === 0xffffffff || model.uncompressedSize === 0xffffffff || model.localOffset === 0xffffffff) {
+        throw new Error("ZIP64 model entries are not supported.");
+      }
+
+      const localHeader = new DataView(await file.slice(model.localOffset, model.localOffset + 30).arrayBuffer());
+      if (localHeader.byteLength < 30 || localHeader.getUint32(0, true) !== 0x04034b50) {
+        throw new Error("ZIP model header is invalid.");
+      }
+      const dataOffset = model.localOffset + 30 + localHeader.getUint16(26, true) + localHeader.getUint16(28, true);
+      const modelBlob = file.slice(dataOffset, dataOffset + model.compressedSize);
+      if (modelBlob.size !== model.compressedSize) throw new Error("ZIP model data is truncated.");
+
+      if (model.method === 0) {
+        if (model.compressedSize !== model.uncompressedSize) throw new Error("Stored ZIP model size is invalid.");
+        return { data: await modelBlob.arrayBuffer(), name: model.name };
+      }
+      if (model.method === 8 && typeof DecompressionStream !== "undefined") {
+        const stream = modelBlob.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        const data = await new Response(stream).arrayBuffer();
+        if (data.byteLength !== model.uncompressedSize) throw new Error("Decompressed ZIP model size is invalid.");
+        return { data, name: model.name };
+      }
+      throw new Error(`ZIP compression method ${model.method} is not supported.`);
+    }
+
+    function jpegPayload(bytes) {
+      let start = -1;
+      for (let i = 0; i + 1 < bytes.length; i++) {
+        if (bytes[i] === 0xff && bytes[i + 1] === 0xd8) {
+          start = i;
+          break;
+        }
+      }
+      if (start < 0) return bytes;
+      for (let i = start + 2; i + 1 < bytes.length; i++) {
+        if (bytes[i] === 0xff && bytes[i + 1] === 0xd9) return bytes.subarray(start, i + 2);
+      }
+      return bytes.subarray(start);
+    }
+
+    function jpegDimensions(bytes) {
+      const sofMarkers = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+      for (let offset = 2; offset + 8 < bytes.length;) {
+        if (bytes[offset] !== 0xff) {
+          offset++;
+          continue;
+        }
+        const marker = bytes[offset + 1];
+        if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) {
+          offset += 2;
+          continue;
+        }
+        const segmentLength = bytes[offset + 2] * 256 + bytes[offset + 3];
+        if (sofMarkers.has(marker)) {
+          return {
+            height: bytes[offset + 5] * 256 + bytes[offset + 6],
+            width: bytes[offset + 7] * 256 + bytes[offset + 8]
+          };
+        }
+        if (segmentLength < 2) break;
+        offset += segmentLength + 2;
+      }
+      return null;
+    }
+
+    async function resizeJpeg(bytes, mimeType, width, height, maxDimension) {
+      const scale = maxDimension / Math.max(width, height);
+      const targetWidth = Math.max(1, Math.round(width * scale));
+      const targetHeight = Math.max(1, Math.round(height * scale));
+      const bitmap = await createImageBitmap(new Blob([jpegPayload(bytes)], { type: mimeType }), {
+        resizeWidth: targetWidth,
+        resizeHeight: targetHeight,
+        resizeQuality: "high"
+      });
+      const canvas = typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(targetWidth, targetHeight)
+        : Object.assign(document.createElement("canvas"), { width: targetWidth, height: targetHeight });
+      const context = canvas.getContext("2d", { alpha: false });
+      context.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+      bitmap.close();
+      const resized = canvas.convertToBlob
+        ? await canvas.convertToBlob({ type: mimeType, quality: .84 })
+        : await new Promise(resolve => canvas.toBlob(resolve, mimeType, .84));
+      if (!resized) throw new Error("Could not resize a map texture.");
+      return new Uint8Array(await resized.arrayBuffer());
+    }
+
+    async function downsizeGlbTextures(data, maxDimension = 1024) {
+      const glb = new DataView(data);
+      if (glb.byteLength < 20 || glb.getUint32(0, true) !== 0x46546c67 || glb.getUint32(4, true) !== 2) {
+        throw new Error("The selected model is not a valid GLB 2.0 file.");
+      }
+      const chunks = [];
+      let jsonDocument = null;
+      let binaryChunk = null;
+      for (let offset = 12; offset + 8 <= glb.byteLength;) {
+        const chunkLength = glb.getUint32(offset, true);
+        const chunkType = glb.getUint32(offset + 4, true);
+        const start = offset + 8;
+        if (start + chunkLength > glb.byteLength) throw new Error("The GLB file is truncated.");
+        const bytes = new Uint8Array(data, start, chunkLength);
+        if (chunkType === 0x4e4f534a) jsonDocument = JSON.parse(new TextDecoder().decode(bytes).trim());
+        else if (chunkType === 0x004e4942) binaryChunk = bytes;
+        else chunks.push({ type: chunkType, bytes });
+        offset = start + chunkLength;
+      }
+      if (!jsonDocument || !binaryChunk) throw new Error("The GLB is missing required data.");
+
+      const replacements = [];
+      for (const image of jsonDocument.images || []) {
+        if (image.mimeType !== "image/jpeg" || image.bufferView === undefined) continue;
+        const bufferView = jsonDocument.bufferViews[image.bufferView];
+        const source = binaryChunk.subarray(bufferView.byteOffset || 0, (bufferView.byteOffset || 0) + bufferView.byteLength);
+        const payload = jpegPayload(source);
+        const dimensions = jpegDimensions(payload);
+        if (!dimensions || Math.max(dimensions.width, dimensions.height) <= maxDimension) continue;
+        const bytes = await resizeJpeg(payload, image.mimeType, dimensions.width, dimensions.height, maxDimension);
+        replacements.push({ bufferView, bytes });
+      }
+      if (!replacements.length) return data;
+
+      let binaryLength = binaryChunk.byteLength;
+      for (const replacement of replacements) {
+        binaryLength = (binaryLength + 3) & ~3;
+        replacement.offset = binaryLength;
+        binaryLength += replacement.bytes.byteLength;
+      }
+      jsonDocument.buffers[0].byteLength = binaryLength;
+      const jsonBytes = new TextEncoder().encode(JSON.stringify(jsonDocument));
+      const jsonLength = (jsonBytes.byteLength + 3) & ~3;
+      const binaryLengthPadded = (binaryLength + 3) & ~3;
+      const totalLength = 12 + 8 + jsonLength + 8 + binaryLengthPadded +
+        chunks.reduce((sum, chunk) => sum + 8 + chunk.bytes.byteLength, 0);
+      const output = new ArrayBuffer(totalLength);
+      const outputBytes = new Uint8Array(output);
+      const outputView = new DataView(output);
+      outputView.setUint32(0, 0x46546c67, true);
+      outputView.setUint32(4, 2, true);
+      outputView.setUint32(8, totalLength, true);
+      outputView.setUint32(12, jsonLength, true);
+      outputView.setUint32(16, 0x4e4f534a, true);
+      outputBytes.fill(0x20, 20, 20 + jsonLength);
+      outputBytes.set(jsonBytes, 20);
+      const binaryHeader = 20 + jsonLength;
+      outputView.setUint32(binaryHeader, binaryLengthPadded, true);
+      outputView.setUint32(binaryHeader + 4, 0x004e4942, true);
+      const binaryStart = binaryHeader + 8;
+      outputBytes.set(binaryChunk, binaryStart);
+      for (const replacement of replacements) {
+        replacement.bufferView.byteOffset = replacement.offset;
+        replacement.bufferView.byteLength = replacement.bytes.byteLength;
+        outputBytes.set(replacement.bytes, binaryStart + replacement.offset);
+      }
+      let cursor = binaryStart + binaryLengthPadded;
+      for (const chunk of chunks) {
+        outputView.setUint32(cursor, chunk.bytes.byteLength, true);
+        outputView.setUint32(cursor + 4, chunk.type, true);
+        outputBytes.set(chunk.bytes, cursor + 8);
+        cursor += 8 + chunk.bytes.byteLength;
+      }
+      return output;
+    }
+
+    // Saved maps live in this browser's IndexedDB, not in a temporary file input.
+    const MAP_LIBRARY_DB = "cyberBreachMapLibrary";
+    const MAP_LIBRARY_STORE = "maps";
+    function openMapLibrary() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("This browser does not support a local map library."));
+        const request = indexedDB.open(MAP_LIBRARY_DB, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(MAP_LIBRARY_STORE)) db.createObjectStore(MAP_LIBRARY_STORE, { keyPath: "id" });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("Could not open the map library."));
+      });
+    }
+    async function mapLibraryRequest(mode, operation) {
+      const db = await openMapLibrary();
+      try {
+        return await new Promise((resolve, reject) => {
+          const transaction = db.transaction(MAP_LIBRARY_STORE, mode);
+          const request = operation(transaction.objectStore(MAP_LIBRARY_STORE));
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error("Map library operation failed."));
+          transaction.onabort = () => reject(transaction.error || new Error("Map library transaction failed."));
+        });
+      } finally { db.close(); }
+    }
+    async function refreshMapLibrary(selectedId = "") {
+      try {
+        const maps = await mapLibraryRequest("readonly", store => store.getAll());
+        savedMapsGroup.replaceChildren();
+        if (!maps.length) {
+          const empty = document.createElement("option");
+          empty.value = "";
+          empty.textContent = "No saved maps yet";
+          empty.disabled = true;
+          savedMapsGroup.append(empty);
+        } else {
+          for (const item of maps.sort((a, b) => a.name.localeCompare(b.name))) {
+            const option = document.createElement("option");
+            option.value = `library:${item.id}`;
+            option.textContent = item.name;
+            option.dataset.libraryId = item.id;
+            savedMapsGroup.append(option);
+          }
+          if (selectedId) mapSelect.value = `library:${selectedId}`;
+        }
+        deleteLibraryMapButton.disabled = !mapSelect.selectedOptions[0]?.dataset.libraryId;
+      } catch (error) {
+        mapStatus.textContent = `Map library unavailable: ${error.message}`;
+        deleteLibraryMapButton.disabled = true;
+      }
+    }
+    async function saveMapToLibrary(file) {
+      const id = (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+      const record = { id, name: file.name, blob: file, savedAt: Date.now(), targetDimension: 38 };
+      await mapLibraryRequest("readwrite", store => store.put(record));
+      await refreshMapLibrary(id);
+      return id;
+    }
+    deleteLibraryMapButton.addEventListener("click", async () => {
+      const id = mapSelect.selectedOptions[0]?.dataset.libraryId;
+      if (!id) return;
+      const label = mapSelect.selectedOptions[0]?.textContent || "this map";
+      if (!confirm(`Delete "${label}" from your saved map library?`)) return;
+      try {
+        await mapLibraryRequest("readwrite", store => store.delete(id));
+        await refreshMapLibrary();
+        selectedMapValue = "simple";
+        mapSelect.value = "simple";
+        selectArena(1, "Training Arena");
+        deleteLibraryMapButton.disabled = true;
+        mapStatus.textContent = `"${label}" deleted from the map library.`;
+      } catch (error) { mapStatus.textContent = `Could not delete map: ${error.message}`; }
+    });
+    refreshMapLibrary();
+    // Open the file picker directly from a real button tap; some browsers block
+    // file-picker requests made indirectly from a select-change event.
+    importMapButton.addEventListener("click", () => mapFile.click());
+
+    function loadCustomMapFile(file, targetDimension = 38) {
+      const name = file.name;
+      clearPickups();
+      const currentLoad = ++mapLoadId;
+      startButton.disabled = true;
+      mapStatus.textContent = `Loading ${name}...`;
+      const loader = new GLTFLoader();
+      loader.setDRACOLoader(dracoLoader);
+      const onLoad = gltf => installLoadedMap(gltf, name, currentLoad, targetDimension);
+      const onError = error => reportMapLoadError(error, name, currentLoad);
+
+      if (/\.zip$/i.test(name)) {
+        extractGlbFromZip(file).then(async ({ data, name: modelName }) => {
+          if (currentLoad !== mapLoadId) return;
+          mapStatus.textContent = `Optimizing textures in ${modelName}...`;
+          const optimized = await downsizeGlbTextures(data);
+          if (currentLoad !== mapLoadId) return;
+          mapStatus.textContent = `Loading ${modelName} from ${name}...`;
+          loader.parse(optimized, "", gltf => installLoadedMap(gltf, `${name} (${modelName})`, currentLoad, targetDimension), onError);
+        }).catch(onError);
+      } else if (/\.glb$/i.test(name)) {
+        file.arrayBuffer().then(async data => {
+          if (currentLoad !== mapLoadId) return;
+          mapStatus.textContent = `Optimizing textures in ${name}...`;
+          const optimized = await downsizeGlbTextures(data);
+          if (currentLoad === mapLoadId) loader.parse(optimized, "", onLoad, onError);
+        }).catch(onError);
+      } else {
+        const url = URL.createObjectURL(file);
+        loader.load(url, onLoad, undefined, onError);
+      }
+    }
+
+    function selectArena(scale, name) {
+      mapLoadId += 1;
+      clearPickups();
+      if (mapRoot) {
+        scene.remove(mapRoot);
+        mapRoot = null;
+      }
+      hemisphereLight.intensity = 1.5;
+      keyLight.intensity = 2.2;
+      mapCollisionMeshes.length = 0;
+      mapCollisionBounds.length = 0;
+      mapMoveBounds = null;
+      arenaScale = scale;
+      arenaRoot.scale.set(scale, 1, scale);
+      mapSpawnX = 0;
+      mapSpawnZ = 8 * scale;
+      camera.position.set(mapSpawnX, 1.7, mapSpawnZ);
+      arenaRoot.visible = true;
+      startButton.disabled = !requiredGameAssetsReady();
+      mapStatus.textContent = `${name} selected. Ready to deploy. Select Start Game.`;
+    }
+    let selectedMapValue = mapSelect.value;
+    mapSelect.addEventListener("change", async () => {
+      const option = mapSelect.selectedOptions[0];
+      const libraryId = option?.dataset.libraryId;
+      deleteLibraryMapButton.disabled = !libraryId;
+      if (libraryId) {
+        try {
+          const record = await mapLibraryRequest("readonly", store => store.get(libraryId));
+          if (!record?.blob) throw new Error("Saved map data is missing.");
+          selectedMapValue = `library:${libraryId}`;
+          loadCustomMapFile(new File([record.blob], record.name), record.targetDimension || 38);
+          mapStatus.textContent = `Loading ${record.name}...`;
+        } catch (error) { mapStatus.textContent = `Could not load saved map: ${error.message}`; }
+      } else if (option.value === "simple") {
+        selectedMapValue = option.value;
+        selectArena(1, "Training Arena");
+      } else if (option.value === "large") {
+        selectedMapValue = option.value;
+        selectArena(2.5, "Warzone (110 x 110)");
+      } else if (option.value === "custom") {
+        mapStatus.textContent = "Tap Import map to choose a .glb or .zip file.";
+      } else {
+        selectedMapValue = option.value;
+        useDownloadedMap(option.dataset.mapUrl, option.textContent, Number(option.dataset.mapTargetDimension) || 38);
+      }
+    });
+    configureControlsButton.addEventListener("click", () => {
+      remapActions = ["jump", "fire", "pickup", "sprint", "reload", "start"];
+      remapIndex = 0;
+      mapStatus.textContent = `Press controller button for ${remapActions[0].toUpperCase()}...`;
+    });
+    musicToggleButton.addEventListener("click", () => {
+      musicEnabled = !musicEnabled;
+      musicToggleButton.textContent = `Music: ${musicEnabled ? "on" : "off"}`;
+      musicToggleButton.setAttribute("aria-pressed", String(musicEnabled));
+      if (musicEnabled) startMusic();
+      else stopMusic();
+    });
+    mapFile.addEventListener("change", () => {
+      const file = mapFile.files?.[0];
+      if (!file) {
+        mapSelect.value = selectedMapValue.startsWith("library:") ? selectedMapValue : selectedMapValue;
+        deleteLibraryMapButton.disabled = !mapSelect.selectedOptions[0]?.dataset.libraryId;
+        return;
+      }
+      selectedMapValue = "custom";
+      mapSelect.value = "custom";
+      loadCustomMapFile(file);
+      saveMapToLibrary(file).then(id => {
+        selectedMapValue = `library:${id}`;
+        mapStatus.textContent = `${file.name} added to your saved map library.`;
+        refreshMapLibrary(id);
+      }).catch(error => {
+        mapStatus.textContent = `Map loaded, but could not be saved: ${error.message}`;
+      });
+    });
+    function isBlockedAt(fromX, fromZ, toX, toZ, radius = playerRadius, footY = camera.position.y - 1.7, ignoreEnemy = null, preciseMap = true) {
+      for (const enemy of enemies) {
+        if (enemy === ignoreEnemy) continue;
+        const enemyFootY = enemy.position.y - 1.02;
+        const overlapsVertically = footY < enemy.position.y + 1.45 && footY + 1.7 > enemyFootY;
+        const minimumDistance = radius + .4;
+        const currentDistance = Math.hypot(fromX - enemy.position.x, fromZ - enemy.position.z);
+        const nextDistance = Math.hypot(toX - enemy.position.x, toZ - enemy.position.z);
+        if (overlapsVertically && nextDistance < minimumDistance &&
+          (currentDistance >= minimumDistance || nextDistance < currentDistance - .001)) return true;
+      }
+
+      const bounds = getMovementBounds();
+      if (toX < bounds.minX || toX > bounds.maxX || toZ < bounds.minZ || toZ > bounds.maxZ) return true;
+
+      if (!mapRoot) {
+        for (const obstacle of arenaBlockers) {
+          const nearestX = THREE.MathUtils.clamp(toX, obstacle.minX * arenaScale, obstacle.maxX * arenaScale);
+          const nearestZ = THREE.MathUtils.clamp(toZ, obstacle.minZ * arenaScale, obstacle.maxZ * arenaScale);
+          const dx = toX - nearestX;
+          const dz = toZ - nearestZ;
+          const nextDistanceSq = dx * dx + dz * dz;
+          if (nextDistanceSq < radius * radius) {
+            const currentX = fromX - THREE.MathUtils.clamp(fromX, obstacle.minX * arenaScale, obstacle.maxX * arenaScale);
+            const currentZ = fromZ - THREE.MathUtils.clamp(fromZ, obstacle.minZ * arenaScale, obstacle.maxZ * arenaScale);
+            const currentDistanceSq = currentX * currentX + currentZ * currentZ;
+            if (currentDistanceSq >= radius * radius || nextDistanceSq < currentDistanceSq - .00001) return true;
+          }
+        }
+        return false;
+      }
+
+      if (!preciseMap) {
+        for (const bounds of mapCollisionBounds) {
+          if (bounds.max.y <= footY + .15 || bounds.min.y >= footY + 1.55) continue;
+          if (bounds.max.x - bounds.min.x < .4 && bounds.max.z - bounds.min.z < .4) continue;
+          const nearestX = THREE.MathUtils.clamp(toX, bounds.min.x, bounds.max.x);
+          const nearestZ = THREE.MathUtils.clamp(toZ, bounds.min.z, bounds.max.z);
+          const dx = toX - nearestX;
+          const dz = toZ - nearestZ;
+          if (dx * dx + dz * dz < radius * radius) return true;
+        }
+        return false;
+      }
+
+      const dx = toX - fromX;
+      const dz = toZ - fromZ;
+      const distance = Math.hypot(dx, dz);
+      if (distance === 0) return false;
+      collisionDirection.set(dx / distance, 0, dz / distance);
+      collisionSweepBox.min.set(
+        Math.min(fromX, toX) - .02,
+        footY + .15,
+        Math.min(fromZ, toZ) - .02
+      );
+      collisionSweepBox.max.set(
+        Math.max(fromX, toX) + .02,
+        footY + 1.55,
+        Math.max(fromZ, toZ) + .02
+      );
+      nearbyMapCollisionMeshes.length = 0;
+      for (let i = 0; i < mapCollisionMeshes.length; i++) {
+        if (mapCollisionBounds[i].intersectsBox(collisionSweepBox)) {
+          nearbyMapCollisionMeshes.push(mapCollisionMeshes[i]);
+        }
+      }
+      if (!nearbyMapCollisionMeshes.length) return false;
+      collisionRaycaster.far = distance + .02;
+      for (const height of [.35, .9, 1.45]) {
+        collisionRaycaster.ray.origin.set(fromX, footY + height, fromZ);
+        collisionRaycaster.ray.direction.copy(collisionDirection);
+        const hits = collisionRaycaster.intersectObjects(nearbyMapCollisionMeshes, false);
+        for (const hit of hits) {
+          if (!hit.face) return true;
+          collisionNormal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
+          if (collisionNormal.dot(collisionDirection) < -.12) return true;
+        }
+      }
+      return false;
+    }
+
+    function getMovementBounds() {
+      return mapRoot && mapMoveBounds ? mapMoveBounds : {
+        minX: -19.6 * arenaScale + playerRadius,
+        maxX: 19.6 * arenaScale - playerRadius,
+        minZ: -19.6 * arenaScale + playerRadius,
+        maxZ: 19.6 * arenaScale - playerRadius
+      };
+    }
+
+    function randomOpenMapSpot(minPlayerDistance = 0, fromX = camera.position.x, fromZ = camera.position.z) {
+      const bounds = getMovementBounds();
+      for (let i = 0; i < 260; i++) {
+        const x = THREE.MathUtils.randFloat(bounds.minX + 1, bounds.maxX - 1);
+        const z = THREE.MathUtils.randFloat(bounds.minZ + 1, bounds.maxZ - 1);
+        if (Math.hypot(x - fromX, z - fromZ) < minPlayerDistance) continue;
+        const blocked = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) =>
+          isBlockedAt(x, z, x + dx * .42, z + dz * .42, .35, 0, null, false));
+        if (blocked) continue;
+        const y = mapRoot ? pickupGroundHeight(x,z) : 0;
+        if (y !== null) return {x,y,z};
+      }
+      return {x:(bounds.minX+bounds.maxX)/2,y:0,z:(bounds.minZ+bounds.maxZ)/2};
+    }
+
+    function findMapSpawn() {
+      const centerX = (mapMoveBounds.minX + mapMoveBounds.maxX) / 2;
+      const centerZ = (mapMoveBounds.minZ + mapMoveBounds.maxZ) / 2;
+      const directions = [
+        [1, 0], [-1, 0], [0, 1], [0, -1],
+        [.7, .7], [.7, -.7], [-.7, .7], [-.7, -.7]
+      ];
+      const isOpen = (x, z) => directions.filter(([dx, dz]) =>
+        !isBlockedAt(x, z, x + dx, z + dz, .16, 0, null, false)
+      ).length >= 7;
+
+      if (isOpen(centerX, centerZ)) return { x: centerX, z: centerZ };
+      const searchRadius = Math.max(mapMoveBounds.maxX - mapMoveBounds.minX, mapMoveBounds.maxZ - mapMoveBounds.minZ) / 2;
+      for (let radius = 1; radius < searchRadius; radius += 1) {
+        for (let step = 0; step < 8; step++) {
+          const angle = step * Math.PI / 4;
+          const x = centerX + Math.cos(angle) * radius;
+          const z = centerZ + Math.sin(angle) * radius;
+          if (isOpen(x, z)) return { x, z };
+        }
+      }
+      return { x: centerX, z: centerZ };
+    }
+
+    function clearPickups() {
+      for (const pickup of pickups) scene.remove(pickup.group);
+      pickups.length = 0;
+      hoveredPickup = null;
+      pickupPrompt.classList.remove("show");
+    }
+
+    function makePickup(type) {
+      const colors = {
+        smg: 0x54f0ca,
+        scatter: 0xffc15d,
+        health: 0xff536c,
+        ammo: 0x6daaff
+      };
+      const color = colors[type];
+      const glow = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.4, roughness: .3, metalness: .45 });
+      const dark = new THREE.MeshStandardMaterial({ color: 0x172229, metalness: .6, roughness: .35 });
+      const group = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(.52, .16, .52), dark);
+      base.position.y = .14;
+      group.add(base);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.36, .025, 6, 20), glow);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = .08;
+      group.add(ring);
+      if (type === "smg") {
+        const receiver = new THREE.Mesh(new THREE.BoxGeometry(.48, .13, .14), glow);
+        receiver.position.set(0, .48, 0);
+        group.add(receiver);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .28, 8), dark);
+        barrel.rotation.x = Math.PI / 2;
+        barrel.position.set(0, .49, -.19);
+        group.add(barrel);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(.11, .23, .12), dark);
+        grip.position.set(0, .32, .03);
+        group.add(grip);
+      } else if (type === "scatter") {
+        const stock = new THREE.Mesh(new THREE.BoxGeometry(.23, .16, .32), dark);
+        stock.position.set(0, .42, .06);
+        group.add(stock);
+        for (const x of [-.075, .075]) {
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .48, 8), glow);
+          barrel.rotation.x = Math.PI / 2;
+          barrel.position.set(x, .46, -.28);
+          group.add(barrel);
+        }
+      } else if (type === "health") {
+        const upright = new THREE.Mesh(new THREE.BoxGeometry(.16, .45, .16), glow);
+        upright.position.y = .48;
+        group.add(upright);
+        const crossbar = new THREE.Mesh(new THREE.BoxGeometry(.45, .16, .16), glow);
+        crossbar.position.y = .48;
+        group.add(crossbar);
+      } else {
+        const canister = new THREE.Mesh(new THREE.BoxGeometry(.32, .42, .32), glow);
+        canister.position.y = .48;
+        group.add(canister);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(.36, .07, .35), dark);
+        stripe.position.y = .5;
+        group.add(stripe);
+      }
+      group.traverse(object => {
+        if (object.isMesh) {
+          object.castShadow = false;
+          object.receiveShadow = false;
+        }
+      });
+      group.userData = { isPickupRoot: true, type };
+      return group;
+    }
+
+    function mapSurfaceHeightAt(x, z, ceiling = Infinity) {
+      if (!mapRoot) return 0;
+      const rayTop = Math.min(mapTopY + 2, Number.isFinite(ceiling) ? ceiling + .25 : mapTopY + 2);
+      pickupRaycaster.ray.origin.set(x, rayTop, z);
+      pickupRaycaster.ray.direction.set(0, -1, 0);
+      pickupRaycaster.near = 0;
+      pickupRaycaster.far = Math.max(2, rayTop - mapBottomY + 2);
+      const hits = pickupRaycaster.intersectObject(mapRoot, true);
+      for (const hit of hits) {
+        if (!hit.face || hit.point.y > ceiling + .25) continue;
+        const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+        if (normal.y > .42) return hit.point.y;
+      }
+      return null;
+    }
+
+    function pickupGroundHeight(x, z) {
+      const bounds = getMovementBounds();
+      if (x < bounds.minX + .7 || x > bounds.maxX - .7 || z < bounds.minZ + .7 || z > bounds.maxZ - .7) return null;
+      return mapSurfaceHeightAt(x, z) ?? 0;
+    }
+
+    function spawnPickups() {
+      const specs = [
+        { type: "smg", name: "Arc SMG" },
+        { type: "health", name: "Med-cell" },
+        { type: "scatter", name: "Scattergun" },
+        { type: "ammo", name: "Ammo Cache" }
+      ];
+      const bounds = getMovementBounds();
+      const centerX = THREE.MathUtils.clamp(mapSpawnX, bounds.minX + 1, bounds.maxX - 1);
+      const centerZ = THREE.MathUtils.clamp(mapSpawnZ, bounds.minZ + 1, bounds.maxZ - 1);
+      const occupied = pickups.map(item => ({ x: item.group.position.x, z: item.group.position.z }));
+      for (let index = 0; index < specs.length; index++) {
+        const spec = specs[index];
+        if (pickups.some(item => item.group.userData.type === spec.type)) continue;
+        let location = null;
+        for (let attempt = 0; attempt < 180 && !location; attempt++) {
+          const spot = randomOpenMapSpot(4 + index, camera.position.x, camera.position.z);
+          if (occupied.some(point => Math.hypot(point.x - spot.x, point.z - spot.z) < 2.5)) continue;
+          location = spot;
+        }
+        // Guaranteed fallback positions for small or unusually shaped maps.
+        if (!location) {
+          const offsets = [[-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5], [2.5, 2.5], [0, -4], [4, 0], [0, 4], [-4, 0]];
+          for (const [dx, dz] of offsets) {
+            const x = THREE.MathUtils.clamp(centerX + dx, bounds.minX + .8, bounds.maxX - .8);
+            const z = THREE.MathUtils.clamp(centerZ + dz, bounds.minZ + .8, bounds.maxZ - .8);
+            if (occupied.some(point => Math.hypot(point.x - x, point.z - z) < 1.2)) continue;
+            location = { x, y: pickupGroundHeight(x, z) ?? 0, z };
+            break;
+          }
+        }
+        if (!location) location = { x: centerX, y: 0, z: centerZ };
+        const group = makePickup(spec.type);
+        group.position.set(location.x, location.y, location.z);
+        group.userData.name = spec.name;
+        scene.add(group);
+        pickups.push({ group, baseY: location.y, phase: Math.random() * Math.PI * 2 });
+        occupied.push(location);
+      }
+    }
+
+    let hoveredPickup = null;
+    function updatePickupTarget() {
+      hoveredPickup = null;
+      if (!active || !pickups.length) {
+        pickupPrompt.classList.remove("show");
+        return;
+      }
+      pickupRaycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+      const hits = pickupRaycaster.intersectObjects(pickups.map(pickup => pickup.group), true);
+      const hit = hits.find(item => item.distance <= 5);
+      let pickup = hit?.object;
+      while (pickup && !pickup.userData.isPickupRoot) pickup = pickup.parent;
+      if (!hit || !pickup) {
+        pickupPrompt.classList.remove("show");
+        return;
+      }
+      const obstructions = mapRoot
+        ? pickupRaycaster.intersectObjects(mapCollisionMeshes, false)
+        : pickupRaycaster.intersectObject(arenaRoot, true);
+      if (obstructions.some(obstruction => obstruction.distance < hit.distance - .03)) {
+        pickupPrompt.classList.remove("show");
+        return;
+      }
+      hoveredPickup = pickup;
+      pickupPrompt.textContent = `X  Pick up ${pickup.userData.name}`;
+      pickupPrompt.classList.add("show");
+    }
+
+    function equipWeapon(name, notify = true) {
+      if (!weaponInventory[name]?.unlocked) {
+        if (notify) announce("Find this weapon on the map first");
+        return false;
+      }
+      equippedWeapon = name;
+      for (const [weaponName, model] of Object.entries(weaponModels)) model.visible = weaponName === name;
+      updateHud();
+      if (notify) announce(`${weaponTypes[name].name} equipped`);
+      return true;
+    }
+
+    function switchWeapon() {
+      const available = Object.keys(weaponTypes).filter(name => weaponInventory[name].unlocked);
+      if (available.length < 2) {
+        announce("Find another weapon to switch");
+        return;
+      }
+      const index = available.indexOf(equippedWeapon);
+      equipWeapon(available[(index + 1) % available.length]);
+    }
+
+    function collectHoveredPickup() {
+      updatePickupTarget();
+      const nearbyPickup = hoveredPickup || pickups
+        .map(item => item.group)
+        .map(group => ({ group, distance: Math.hypot(group.position.x - camera.position.x, group.position.z - camera.position.z) }))
+        .filter(item => item.distance <= 4.5)
+        .sort((a, b) => a.distance - b.distance)[0]?.group;
+      if (!nearbyPickup) {
+        announce("Move closer to a pickup");
+        return;
+      }
+      const pickup = nearbyPickup;
+      const type = pickup.userData.type;
+      if (type === "health") {
+        if (player.health >= 100) {
+          announce("HEALTH FULL");
+          return;
+        }
+        player.health = Math.min(100, player.health + 35);
+        updateHud();
+        announce("Med-cell collected");
+      } else if (type === "ammo") {
+        for (const [name, state] of Object.entries(weaponInventory)) {
+          if (state.unlocked) state.reserve += weaponTypes[name].clipSize * 2;
+        }
+        updateHud();
+        announce("AMMO PICKUP COLLECTED");
+      } else {
+        const state = weaponInventory[type];
+        if (!state.unlocked) {
+          state.unlocked = true;
+          state.clip = weaponTypes[type].clipSize;
+          state.reserve = weaponTypes[type].clipSize * (type === "smg" ? 3 : 4);
+          equipWeapon(type, false);
+          announce(`${weaponTypes[type].name} acquired`);
+        } else {
+          state.reserve += weaponTypes[type].clipSize * 2;
+          updateHud();
+          announce(`${weaponTypes[type].name} ammo collected`);
+        }
+      }
+      scene.remove(pickup);
+      pickups.splice(pickups.findIndex(item => item.group === pickup), 1);
+      hoveredPickup = null;
+      pickupPrompt.classList.remove("show");
+      pickupRespawnTimer = 4.5;
+    }
+
+    function findEnemyPosition(originX, originZ, distances, ignoreEnemy = null, minPlayerDistance = 4.5) {
+      const bounds = getMovementBounds();
+      const minX = bounds.minX + .75;
+      const maxX = bounds.maxX - .75;
+      const minZ = bounds.minZ + .75;
+      const maxZ = bounds.maxZ - .75;
+      if (maxX <= minX || maxZ <= minZ) return null;
+      const directions = [[1,0],[-1,0],[0,1],[0,-1]];
+      for (let attempt = 0; attempt < 220; attempt++) {
+        const x = THREE.MathUtils.randFloat(minX, maxX);
+        const z = THREE.MathUtils.randFloat(minZ, maxZ);
+        if (Math.hypot(x-camera.position.x,z-camera.position.z) < minPlayerDistance) continue;
+        if (directions.some(([dx,dz]) => isBlockedAt(x,z,x+dx*.45,z+dz*.45,.4,0,ignoreEnemy,false))) continue;
+        return {x,z};
+      }
+      for (const radius of distances) {
+        const offset = Math.random() * Math.PI * 2;
+        for (let step = 0; step < 24; step++) {
+          const angle = offset + step * Math.PI / 12;
+          const x = THREE.MathUtils.clamp(originX + Math.cos(angle) * radius, minX, maxX);
+          const z = THREE.MathUtils.clamp(originZ + Math.sin(angle) * radius, minZ, maxZ);
+          if (Math.hypot(x - camera.position.x, z - camera.position.z) < minPlayerDistance) continue;
+          if (directions.some(([dx, dz]) => isBlockedAt(x, z, x + dx * .55, z + dz * .55, .43, 0, ignoreEnemy, false))) continue;
+          return { x, z };
+        }
+      }
+      // Imported maps can have overly broad collision meshes. Retry inside the
+      // walkable bounds with a smaller clearance before giving up on a spawn.
+      const width = maxX - minX;
+      const depth = maxZ - minZ;
+      const adaptiveDistance = Math.min(minPlayerDistance, Math.max(1.8, Math.min(width, depth) * .18));
+      let best = null;
+      let bestDistance = -1;
+      for (let i = 0; i < 160; i++) {
+        const angle = i * 2.399963229728653;
+        const radius = .8 + (i % 13) * .55;
+        const x = THREE.MathUtils.clamp(originX + Math.cos(angle) * radius, minX, maxX);
+        const z = THREE.MathUtils.clamp(originZ + Math.sin(angle) * radius, minZ, maxZ);
+        const playerDistance = Math.hypot(x - camera.position.x, z - camera.position.z);
+        if (playerDistance < adaptiveDistance) continue;
+        const blocked = directions.some(([dx, dz]) => isBlockedAt(x, z, x + dx * .28, z + dz * .28, .24, 0, ignoreEnemy, false));
+        if (!blocked) return { x, z };
+        if (playerDistance > bestDistance) { bestDistance = playerDistance; best = { x, z }; }
+      }
+      // Last-resort in-bounds placement prevents an empty match when a map's
+      // collision data is malformed; never place an enemy at the player.
+      return best || {
+        x: THREE.MathUtils.clamp(camera.position.x + (camera.position.x <= (minX + maxX) / 2 ? 1 : -1) * Math.min(2.2, width * .3), minX, maxX),
+        z: THREE.MathUtils.clamp(camera.position.z + (camera.position.z <= (minZ + maxZ) / 2 ? 1 : -1) * Math.min(2.2, depth * .3), minZ, maxZ)
+      };
+    }
+
+    function makeEnemy() {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(.78, .82, .48), enemyMaterial);
+      body.position.y = .06;
+      body.castShadow = true;
+      group.add(body);
+      const addPart = (geometry, material, x, y, z, parent = group) => {
+        const part = new THREE.Mesh(geometry, material);
+        part.position.set(x, y, z);
+        part.castShadow = true;
+        part.receiveShadow = true;
+        parent.add(part);
+        return part;
+      };
+      addPart(new THREE.CylinderGeometry(.13, .16, .2, 8), robotDark, 0, .55, 0);
+      const head = new THREE.Group();
+      head.position.y = .88;
+      group.add(head);
+      addPart(new THREE.BoxGeometry(.56, .48, .46), robotArmor, 0, 0, 0, head);
+      addPart(new THREE.BoxGeometry(.43, .14, .035), robotDark, 0, 0, -.245, head);
+      for (const x of [-.12, .12]) addPart(new THREE.BoxGeometry(.075, .065, .035), eyeMaterial, x, 0, -.27, head);
+      addPart(new THREE.CylinderGeometry(.025, .04, .2, 6), robotDark, 0, .35, 0, head);
+      addPart(new THREE.SphereGeometry(.055, 8, 8), robotTrim, 0, .46, 0, head);
+      addPart(new THREE.BoxGeometry(.3, .22, .13), robotDark, 0, .13, -.3);
+      addPart(new THREE.BoxGeometry(.12, .5, .15), robotTrim, 0, .12, -.38);
+
+      const arms = [];
+      let weapon = null;
+      // Keep only the left arm. The rifle is mounted directly to the torso,
+      // avoiding the unreliable procedural hand/grip pose entirely.
+      addPart(new THREE.SphereGeometry(.2, 8, 8), robotDark, -.52, .31, 0);
+      const leftArm = new THREE.Group();
+      leftArm.position.set(-.56, .28, 0);
+      group.add(leftArm);
+      addPart(new THREE.BoxGeometry(.2, .5, .22), robotArmor, 0, -.2, 0, leftArm);
+      addPart(new THREE.BoxGeometry(.24, .16, .25), robotDark, 0, -.5, -.015, leftArm);
+      addPart(new THREE.BoxGeometry(.18, .16, .2), robotTrim, 0, -.07, -.01, leftArm);
+      arms.push(leftArm);
+      const legs = [];
+      for (const side of [-1, 1]) {
+        const leg = new THREE.Group();
+        leg.position.set(side * .2, -.4, 0);
+        group.add(leg);
+        addPart(new THREE.BoxGeometry(.25, .48, .3), robotDark, 0, -.25, 0, leg);
+        addPart(new THREE.BoxGeometry(.3, .17, .4), robotArmor, 0, -.55, -.04, leg);
+        legs.push(leg);
+      }
+
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.58, .035, 6, 20), robotTrim);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -.12;
+      group.add(ring);
+      // Use the stable built-in robot body for live enemies. The imported
+      // skinned pack had its right-arm bone collapsed to hide it; that bone
+      // scaling could distort the shared skin and make whole enemies vanish.
+      // This deterministic rig has no right arm: its weapon is mounted directly
+      // to the right side of the torso and always remains visible.
+      const rig = {};
+      weapon = new THREE.Group();
+      weapon.position.set(.30, .27, -.31);
+      group.add(weapon);
+      const receiver = new THREE.Mesh(new THREE.BoxGeometry(.22, .17, .42), robotDark);
+      receiver.position.set(0, 0, -.08);
+      receiver.castShadow = true;
+      weapon.add(receiver);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.038, .045, .42, 8), robotDark);
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.set(0, 0, -.48);
+      barrel.castShadow = true;
+      weapon.add(barrel);
+      const sight = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, .12), robotDark);
+      sight.position.set(0, .12, -.12);
+      weapon.add(sight);
+      const energyCell = new THREE.Mesh(new THREE.BoxGeometry(.13, .14, .18), robotTrim);
+      energyCell.position.set(0, -.13, -.08);
+      weapon.add(energyCell);
+      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 8), eyeMaterial);
+      muzzle.position.set(0, 0, -.72);
+      weapon.add(muzzle);
+      weapon.traverse(part => {
+        if (part.isMesh) { part.castShadow = true; part.receiveShadow = true; }
+      });
+
+      const spawn = findEnemyPosition(camera.position.x, camera.position.z, [7, 8.5, 10, 12, 14], null, 5.5);
+      if (!spawn) return null;
+      group.position.set(spawn.x, 1.02, spawn.z);
+      group.frustumCulled = false;
+      group.userData = { isEnemyRoot: true, health: 2, speed: 1.1 + Math.random() * .45, attack: 2 + Math.random() * 1.5, contact: 0, wobble: Math.random() * Math.PI * 2, gait: Math.random() * Math.PI * 2, body, head, arms, legs, weapon, rig, stuckTime: 0, lastX: spawn.x, lastZ: spawn.z };
+      scene.add(group);
+      enemies.push(group);
+      return group;
+    }
+
+    function fireEnemyWeapon(enemy) {
+      const enemyWeapon = enemy?.userData?.weapon;
+      if (!enemyWeapon) return;
+      enemy.updateMatrixWorld(true);
+      const position = enemyWeapon.localToWorld(new THREE.Vector3(0, 0, -.72));
+      const target = new THREE.Vector3(camera.position.x, camera.position.y - .2, camera.position.z);
+      const velocity = target.sub(position).normalize().multiplyScalar(15);
+      const projectile = new THREE.Mesh(enemyProjectileGeometry, enemyProjectileMaterial);
+      projectile.position.copy(position);
+      projectile.userData = { velocity, life: 2 };
+      scene.add(projectile);
+      enemyProjectiles.push(projectile);
+    }
+
+    function updateHud() {
+      healthBar.style.width = `${player.health}%`;
+      healthText.textContent = `${player.health}%`;
+      healthBar.style.background = player.health <= 30 ? "#ff4961" : "var(--cyan)";
+      const weapon = weaponTypes[equippedWeapon];
+      const state = weaponInventory[equippedWeapon];
+      weaponNameText.textContent = weapon.name;
+      ammoText.innerHTML = `<span>${state.clip}</span><em> / ${state.reserve}</em>`;
+      reserveAmmoText.textContent = `${weapon.clipSize} PER MAGAZINE`;
+      scoreText.textContent = String(player.score).padStart(3, "0");
+      waveText.textContent = String(player.wave).padStart(2, "0");
+    }
+
+    function announce(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1300);
+    }
+
+    function reload() {
+      if (!player.alive) return;
+      const weapon = weaponTypes[equippedWeapon];
+      const state = weaponInventory[equippedWeapon];
+      const needed = weapon.clipSize - state.clip;
+      const loaded = Math.min(needed, state.reserve);
+      if (loaded <= 0) {
+        announce(needed <= 0 ? "Magazine already full" : "OUT OF AMMO — NO RESERVE");
+        return;
+      }
+      state.clip += loaded;
+      state.reserve -= loaded;
+      updateHud();
+      announce("Magazine loaded");
+    }
+
+    function jump() {
+      if (!active || !player.grounded) return;
+      player.verticalVelocity = 6.4;
+      player.grounded = false;
+    }
+
+    function deployEnemies() {
+      if (!active || !player.alive || enemiesDeployed) return;
+      enemiesDeployed = true;
+      spawnShield = 10;
+      deployPrompt.classList.remove("show");
+      let spawned = 0;
+      for (let i = 0; i < 2 + player.wave; i++) if (makeEnemy()) spawned++;
+      if (spawned === 0) spawnDelay = 2.5;
+      announce("ENEMIES INBOUND — 10 SEC SHIELD");
+    }
+
+    function toggleSprint() {
+      sprintToggled = !sprintToggled;
+      if (active) announce(sprintToggled ? "Sprint enabled" : "Sprint disabled");
+    }
+
+    async function startMusic() {
+      if (!musicEnabled) return;
+      try {
+        await backgroundMusic.play();
+      } catch (error) {
+        console.warn("Could not play music.mp3:", error);
+        announce("Music file unavailable — place music.mp3 beside index.html");
+      }
+    }
+
+    function stopMusic() {
+      backgroundMusic.pause();
+    }
+
+    function playShot() {
+      try {
+        audioContext ??= new AudioContext();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sawtooth";
+        oscillator.frequency.setValueAtTime(145, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(48, audioContext.currentTime + .09);
+        gain.gain.setValueAtTime(.055, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + .1);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + .1);
+      } catch (error) {
+        console.warn("Audio playback unavailable:", error);
+      }
+    }
+
+    function shoot() {
+      if (!active || !player.alive || fireCooldown > 0) return;
+      const weapon = weaponTypes[equippedWeapon];
+      const state = weaponInventory[equippedWeapon];
+      if (state.clip <= 0) {
+        announce(state.reserve > 0 ? "OUT OF AMMO — PRESS R TO RELOAD" : "OUT OF AMMO");
+        fireCooldown = .35;
+        return;
+      }
+      state.clip -= 1;
+      fireCooldown = weapon.fireDelay;
+      gunKick = .09;
+      playShot();
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+      const targets = enemies.filter(enemy => enemy.userData.health > 0);
+      const hits = raycaster.intersectObjects(targets, true);
+      const obstructions = mapRoot
+        ? raycaster.intersectObjects(mapCollisionMeshes, false)
+        : raycaster.intersectObject(arenaRoot, true);
+      if (hits.length && (!obstructions.length || hits[0].distance < obstructions[0].distance)) {
+        let enemy = hits[0].object;
+        while (enemy && !enemy.userData.isEnemyRoot) enemy = enemy.parent;
+        if (!enemy) return;
+        enemy.userData.health -= weapon.damage;
+        hitmarker.classList.remove("show");
+        void hitmarker.offsetWidth;
+        hitmarker.classList.add("show");
+        if (enemy.userData.health <= 0) {
+          scene.remove(enemy);
+          enemies.splice(enemies.indexOf(enemy), 1);
+          player.score += 1;
+          addXP(25);
+          if (rpgSave.questStage === 1 && rpgSave.questKills < 5) { rpgSave.questKills++; refreshRpgHud(); if (rpgSave.questKills === 5) announce("QUEST UPDATED — RETURN TO NEXUS"); }
+          if (enemies.length === 0) {
+            if (player.wave >= campaign.maxWave) {
+              active = false;
+              player.alive = false;
+              stopMusic();
+              overlay.querySelector(".eyebrow").textContent = "CAMPAIGN COMPLETE · CHAPTER 01";
+              overlay.querySelector("h1").innerHTML = `CORE<br><span>DISABLED</span>`;
+              overlay.querySelector(".subtitle").textContent = `You recovered the access key and shut down the Enforcer command core. Eliminations: ${player.score}.`;
+              startButton.textContent = "Play Campaign Again";
+              overlay.classList.remove("hidden");
+            } else {
+              player.wave += 1;
+              spawnDelay = 1.6;
+              const beats = ["RELAY RESTORED — THE VAULT IS OPEN", "ACCESS KEY RECOVERED — ENFORCER INBOUND", "FINAL WAVE — SHUT DOWN THE COMMAND CORE"];
+              announce(`MISSION ${player.wave}: ${beats[Math.min(player.wave - 2, 2)]}`);
+            }
+          }
+        }
+      }
+      updateHud();
+    }
+
+    function damage(amount) {
+      if (!player.alive || spawnShield > 0) return;
+      const armor = campaign.pilot === "vanguard" ? .72 : 1;
+      player.health = Math.max(0, player.health - amount * armor);
+      damageFlash.classList.remove("show");
+      void damageFlash.offsetWidth;
+      damageFlash.classList.add("show");
+      updateHud();
+      if (player.health === 0) {
+        player.alive = false;
+        active = false;
+        stopMusic();
+        document.exitPointerLock?.();
+        overlay.querySelector(".eyebrow").textContent = "GAME OVER";
+        overlay.querySelector("h1").innerHTML = `GAME<br><span>OVER</span>`;
+        overlay.querySelector(".subtitle").textContent = `You ran out of Health. Eliminations: ${player.score}. Select Restart to try again.`;
+        startButton.textContent = "Restart";
+        overlay.classList.remove("hidden");
+      }
+    }
+
+    function requestAimPointerLock() {
+      try {
+        Promise.resolve(renderer.domElement.requestPointerLock?.()).catch(error => {
+          console.warn("Pointer lock unavailable; use mouse movement to aim.", error);
+        });
+      } catch (error) {
+        console.warn("Pointer lock unavailable; use mouse movement to aim.", error);
+      }
+    }
+
+    function pause() {
+      if (!active || !player.alive) return;
+      active = false;
+      stopMusic();
+      firing = false;
+      keys.clear();
+      touchMove.x = 0;
+      touchMove.y = 0;
+      overlay.querySelector(".eyebrow").textContent = "PAUSED";
+      overlay.querySelector("h1").innerHTML = `CYBER<br><span>BREACH</span>`;
+      overlay.querySelector(".subtitle").textContent = "Game paused. Select Resume to continue.";
+      startButton.textContent = "Resume";
+      overlay.classList.remove("hidden");
+    }
+
+    function start(requestPointerLock = true, waitForPlayerInput = false) {
+      if (!requiredGameAssetsReady()) {
+        startButton.disabled = true;
+        mapStatus.textContent = "Waiting for the robot, weapon, and NEXUS asset packs to finish loading.";
+        return;
+      }
+      if (musicEnabled && requestPointerLock) startMusic();
+      if (!player.alive) {
+        player.health = 100;
+        player.score = 0;
+        player.wave = 1;
+        player.alive = true;
+        player.verticalVelocity = 0;
+        player.grounded = true;
+        weaponInventory.pulse = { unlocked: true, clip: 12, reserve: 48 };
+        weaponInventory.smg = { unlocked: false, clip: 0, reserve: 0 };
+        weaponInventory.scatter = { unlocked: false, clip: 0, reserve: 0 };
+        equippedWeapon = "pulse";
+        for (const [weaponName, model] of Object.entries(weaponModels)) model.visible = weaponName === equippedWeapon;
+        clearPickups();
+        pickupRespawnTimer = 0;
+        spawnDelay = 0;
+        for (const enemy of enemies) scene.remove(enemy);
+        enemies.length = 0;
+        enemiesDeployed = false;
+        camera.position.set(mapSpawnX, 1.7, mapSpawnZ);
+      }
+      campaign.pilot = pilotSelect.value;
+      campaign.gear = gearSelect.value;
+      if (startButton.textContent !== "Resume") {
+        const spawn = randomOpenMapSpot(0, mapSpawnX, mapSpawnZ);
+        camera.position.set(spawn.x, spawn.y + 1.7, spawn.z);
+        const npc = randomOpenMapSpot(Math.min(14, (getMovementBounds().maxX-getMovementBounds().minX)*.28), spawn.x, spawn.z);
+        nexus.position.set(npc.x, npc.y, npc.z);
+        nexusTarget = null;
+        nexusWanderTimer = 0;
+      }
+      player.health = campaign.gear === "medic" ? 140 : 100;
+      const chosenWeapon = weaponSelect.value;
+      if (chosenWeapon !== "pulse") {
+        weaponInventory[chosenWeapon] = { unlocked: true, clip: weaponTypes[chosenWeapon].clipSize, reserve: weaponTypes[chosenWeapon].clipSize * 5 };
+        equippedWeapon = chosenWeapon;
+        for (const [name, model] of Object.entries(weaponModels)) model.visible = name === chosenWeapon;
+      }
+      active = true;
+      nexus.visible = true;
+      spawnPickups();
+      overlay.classList.add("hidden");
+      if (requestPointerLock && document.pointerLockElement !== renderer.domElement) requestAimPointerLock();
+      if (waitForPlayerInput) deployPrompt.classList.add("show");
+      else deployEnemies();
+      updateHud();
+    }
+    startButton.addEventListener("click", start);
+    renderer.domElement.addEventListener("click", () => {
+      if (!active) return;
+      if (document.pointerLockElement !== renderer.domElement) requestAimPointerLock();
+      shoot();
+    });
+    document.addEventListener("pointerlockchange", () => {
+      lastMouseX = null;
+      lastMouseY = null;
+      if (!document.pointerLockElement) pause();
+    });
+    document.addEventListener("mousemove", event => {
+      if (!active) return;
+      lastInputTime = performance.now();
+      let movementX;
+      let movementY;
+      if (document.pointerLockElement === renderer.domElement) {
+        movementX = event.movementX;
+        movementY = event.movementY;
+      } else {
+        const bounds = renderer.domElement.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+          lastMouseX = null;
+          lastMouseY = null;
+          return;
+        }
+        if (lastMouseX === null || lastMouseY === null) {
+          lastMouseX = event.clientX;
+          lastMouseY = event.clientY;
+          return;
+        }
+        movementX = event.clientX - lastMouseX;
+        movementY = event.clientY - lastMouseY;
+        lastMouseX = event.clientX;
+        lastMouseY = event.clientY;
+      }
+      player.yaw -= movementX * .0022;
+      player.pitch -= movementY * .002;
+      player.pitch = THREE.MathUtils.clamp(player.pitch, -1.35, 1.35);
+      camera.rotation.set(player.pitch, player.yaw, 0);
+    });
+    touchJoystick.addEventListener("pointerdown", event => {
+      if (!active || touchMovePointerId !== null) return;
+      event.preventDefault();
+      touchMovePointerId = event.pointerId;
+      touchJoystick.setPointerCapture(event.pointerId);
+      updateTouchMovement(event);
+    });
+    touchJoystick.addEventListener("pointermove", event => {
+      if (event.pointerId === touchMovePointerId) updateTouchMovement(event);
+    });
+    function endTouchMovement(event) {
+      if (event.pointerId !== touchMovePointerId) return;
+      touchMovePointerId = null;
+      touchMove.x = 0;
+      touchMove.y = 0;
+      touchJoystickKnob.style.left = "50%";
+      touchJoystickKnob.style.top = "50%";
+    }
+    touchJoystick.addEventListener("pointerup", endTouchMovement);
+    touchJoystick.addEventListener("pointercancel", endTouchMovement);
+    function updateTouchMovement(event) {
+      const bounds = touchJoystick.getBoundingClientRect();
+      const centerX = bounds.left + bounds.width / 2;
+      const centerY = bounds.top + bounds.height / 2;
+      const radius = bounds.width * .32;
+      const offsetX = event.clientX - centerX;
+      const offsetY = event.clientY - centerY;
+      const distance = Math.hypot(offsetX, offsetY);
+      const scale = distance > radius ? radius / distance : 1;
+      const clampedX = offsetX * scale;
+      const clampedY = offsetY * scale;
+      touchMove.x = clampedX / radius;
+      touchMove.y = clampedY / radius;
+      touchJoystickKnob.style.left = `calc(50% + ${clampedX}px)`;
+      touchJoystickKnob.style.top = `calc(50% + ${clampedY}px)`;
+      lastInputTime = performance.now();
+    }
+    touchLookArea.addEventListener("pointerdown", event => {
+      if (!active || touchLookPointerId !== null) return;
+      event.preventDefault();
+      touchLookPointerId = event.pointerId;
+      lastTouchLookX = event.clientX;
+      lastTouchLookY = event.clientY;
+      touchLookArea.setPointerCapture(event.pointerId);
+    });
+    touchLookArea.addEventListener("pointermove", event => {
+      if (event.pointerId !== touchLookPointerId || !active) return;
+      event.preventDefault();
+      player.yaw -= (event.clientX - lastTouchLookX) * .005;
+      player.pitch -= (event.clientY - lastTouchLookY) * .005;
+      player.pitch = THREE.MathUtils.clamp(player.pitch, -1.35, 1.35);
+      camera.rotation.set(player.pitch, player.yaw, 0);
+      lastTouchLookX = event.clientX;
+      lastTouchLookY = event.clientY;
+      lastInputTime = performance.now();
+    });
+    function endTouchLook(event) {
+      if (event.pointerId !== touchLookPointerId) return;
+      touchLookPointerId = null;
+      lastTouchLookX = null;
+      lastTouchLookY = null;
+    }
+    touchLookArea.addEventListener("pointerup", endTouchLook);
+    touchLookArea.addEventListener("pointercancel", endTouchLook);
+    document.addEventListener("keydown", event => {
+      if (active) lastInputTime = performance.now();
+      keys.add(event.code);
+      if ((event.code === "ShiftLeft" || event.code === "ShiftRight") && !event.repeat) {
+        toggleSprint();
+      }
+      if (event.code === "Space" && active && !event.repeat) {
+        event.preventDefault();
+        switchWeapon();
+      }
+      if ((event.code === "Enter" || event.code === "NumpadEnter") && !active) start();
+      if (event.code === "KeyR" && player.alive && !event.repeat) {
+        reload();
+      }
+      if (event.code === "KeyE" && !event.repeat) interactRPG();
+      if (event.code === "KeyJ" && active && !event.repeat) jump();
+      if (event.code === "KeyX" && active && !event.repeat) collectHoveredPickup();
+      if (event.code === "Escape" && active) {
+        if (document.pointerLockElement === renderer.domElement) document.exitPointerLock?.();
+        else pause();
+      }
+    });
+    document.addEventListener("keyup", event => {
+      keys.delete(event.code);
+    });
+    document.addEventListener("mousedown", event => {
+      if (event.button === 0 && active) {
+        lastInputTime = performance.now();
+        deployEnemies();
+        firing = true;
+        shoot();
+      }
+    });
+    document.addEventListener("mouseup", event => { if (event.button === 0) firing = false; });
+    touchControls.addEventListener("pointerdown", event => {
+      const button = event.target.closest("button");
+      if (!button || !active) return;
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      if (button.id === "touchB") {
+        deployEnemies();
+        firing = true;
+        shoot();
+      } else if (button.id === "touchA") {
+        jump();
+      } else if (button.id === "touchY") {
+        reload();
+      } else if (button.id === "touchX") {
+        collectHoveredPickup();
+      } else if (button.id === "touchTalk") {
+        interactRPG();
+      }
+    });
+    touchControls.addEventListener("pointerup", event => {
+      if (event.target.closest("#touchB")) firing = false;
+    });
+    touchControls.addEventListener("pointercancel", () => {
+      firing = false;
+    });
+    window.addEventListener("blur", () => {
+      keys.clear();
+      touchMove.x = 0;
+      touchMove.y = 0;
+      firing = false;
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pause();
+    });
+    window.addEventListener("gamepadconnected", () => announce("Controller connected"));
+    window.addEventListener("resize", () => {
+      const viewWidth = Math.max(1, window.visualViewport?.width || innerWidth);
+      const viewHeight = Math.max(1, window.visualViewport?.height || innerHeight);
+      camera.aspect = viewWidth / viewHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(viewWidth, viewHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    });
+    window.visualViewport?.addEventListener("resize", () => window.dispatchEvent(new Event("resize")));
+
+    function readGamepad(delta) {
+      const pad = navigator.getGamepads?.().find(gamepad => gamepad?.connected);
+      if (!pad) {
+        gamepadFiring = false;
+        gamepadButtonStates = [];
+        if (controllerStatus && controllerStatus.textContent !== "Controller: disconnected") {
+          controllerStatus.textContent = "Controller: disconnected";
+        }
+        return { x: 0, y: 0, sprint: false };
+      }
+      controllerStatusTimer -= delta;
+      if (controllerStatus && controllerStatusTimer <= 0) {
+        const pressedIndices = pad.buttons.flatMap((button, index) => button.pressed ? [index] : []);
+        controllerStatus.textContent = pressedIndices.length
+          ? `Controller: ${pad.id || "connected"} | pressed ${pressedIndices.join(",")}`
+          : `Controller: ${pad.id || "connected"} | waiting`;
+        controllerStatusTimer = .15;
+      }
+      const isPressed = index => Boolean(pad.buttons[index]?.pressed);
+      if (remapIndex < remapActions.length) {
+        for (let index = 0; index < pad.buttons.length; index++) {
+          const current = isPressed(index);
+          if (current && !gamepadButtonStates[index]) {
+            const action = remapActions[remapIndex];
+            gamepadButtons[action] = index;
+            gamepadButtonStates[index] = true;
+            remapIndex += 1;
+            try {
+              localStorage.setItem("cyberBreachGamepadButtonsV2", JSON.stringify(gamepadButtons));
+            } catch {}
+            if (remapIndex < remapActions.length) {
+              mapStatus.textContent = `Press controller button for ${remapActions[remapIndex].toUpperCase()}...`;
+            } else {
+              remapActions = [];
+              mapStatus.textContent = "Controller buttons configured.";
+              announce("Controller buttons configured");
+            }
+            break;
+          }
+          if (!current) gamepadButtonStates[index] = false;
+        }
+        return { x: 0, y: 0, sprint: false };
+      }
+      const pressed = (index, action) => {
+        const current = isPressed(index);
+        if (current && !gamepadButtonStates[index]) action();
+        gamepadButtonStates[index] = current;
+      };
+      pressed(gamepadButtons.start, () => {
+        if (active) pause();
+        else start(false);
+      });
+      pressed(8, () => {
+        if (!active) start(false);
+      });
+      pressed(gamepadButtons.jump, () => {
+        if (active) jump();
+      });
+      pressed(gamepadButtons.fire, () => {
+        if (active) shoot();
+      });
+      pressed(gamepadButtons.sprint, () => {
+        toggleSprint();
+      });
+      pressed(gamepadButtons.reload, () => {
+        if (active) reload();
+      });
+      pressed(gamepadButtons.pickup, () => {
+        if (active) collectHoveredPickup();
+      });
+      const leftX = pad.axes[0] ?? 0;
+      const leftY = pad.axes[1] ?? 0;
+      const rightX = pad.axes[2] ?? 0;
+      const rightY = pad.axes[3] ?? 0;
+      const dpadX = (isPressed(15) ? 1 : 0) - (isPressed(14) ? 1 : 0);
+      const dpadY = (isPressed(13) ? 1 : 0) - (isPressed(12) ? 1 : 0);
+      if (active) {
+        player.yaw -= rightX * delta * 2.8;
+        player.pitch = THREE.MathUtils.clamp(player.pitch - rightY * delta * 2.4, -1.35, 1.35);
+        camera.rotation.set(player.pitch, player.yaw, 0);
+      }
+      gamepadFiring = isPressed(gamepadButtons.fire) || isPressed(7);
+      return {
+        x: dpadX || leftX,
+        y: dpadY || leftY
+      };
+    }
+
+    function updateEnemyProjectiles(delta) {
+      for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+        const projectile = enemyProjectiles[i];
+        const step = projectile.userData.velocity.clone().multiplyScalar(delta);
+        const distance = step.length();
+        collisionDirection.copy(step).normalize();
+        const destination = projectile.position.clone().add(step);
+        const playBounds = getMovementBounds();
+        if (destination.x < playBounds.minX || destination.x > playBounds.maxX ||
+            destination.z < playBounds.minZ || destination.z > playBounds.maxZ) {
+          scene.remove(projectile);
+          enemyProjectiles.splice(i, 1);
+          continue;
+        }
+        collisionRaycaster.ray.origin.copy(projectile.position);
+        collisionRaycaster.ray.direction.copy(collisionDirection);
+        collisionRaycaster.far = distance;
+        let hits;
+        if (mapRoot) {
+          collisionSweepBox.min.set(
+            Math.min(projectile.position.x, destination.x) - .1,
+            Math.min(projectile.position.y, destination.y) - .1,
+            Math.min(projectile.position.z, destination.z) - .1
+          );
+          collisionSweepBox.max.set(
+            Math.max(projectile.position.x, destination.x) + .1,
+            Math.max(projectile.position.y, destination.y) + .1,
+            Math.max(projectile.position.z, destination.z) + .1
+          );
+          nearbyMapCollisionMeshes.length = 0;
+          for (let j = 0; j < mapCollisionMeshes.length; j++) {
+            if (mapCollisionBounds[j].intersectsBox(collisionSweepBox)) {
+              nearbyMapCollisionMeshes.push(mapCollisionMeshes[j]);
+            }
+          }
+          hits = collisionRaycaster.intersectObjects(nearbyMapCollisionMeshes, false);
+        } else {
+          hits = collisionRaycaster.intersectObject(arenaRoot, true);
+        }
+
+        const obstruction = hits.find(hit => hit.distance <= distance);
+
+        const toPlayer = camera.position.clone().sub(projectile.position);
+        const closestDistance = THREE.MathUtils.clamp(toPlayer.dot(collisionDirection), 0, distance);
+        const closestPoint = projectile.position.clone().addScaledVector(collisionDirection, closestDistance);
+        const hitPlayer = closestPoint.distanceTo(camera.position) < .55;
+        if (hitPlayer && (!obstruction || obstruction.distance >= closestDistance)) {
+          damage(8);
+          scene.remove(projectile);
+          enemyProjectiles.splice(i, 1);
+          continue;
+        }
+        if (obstruction) {
+          scene.remove(projectile);
+          enemyProjectiles.splice(i, 1);
+          continue;
+        }
+
+        projectile.position.add(step);
+        projectile.userData.life -= delta;
+        if (projectile.userData.life <= 0) {
+          scene.remove(projectile);
+          enemyProjectiles.splice(i, 1);
+        }
+      }
+    }
+
+    function update(delta, elapsed) {
+      const gamepadMove = readGamepad(delta);
+      if (!active || !player.alive) return;
+      updateNexus(delta, elapsed);
+      spawnShield = Math.max(0, spawnShield - delta);
+      if (gamepadFiring) deployEnemies();
+      fireCooldown = Math.max(0, fireCooldown - delta);
+      if ((firing || gamepadFiring) && fireCooldown <= 0) shoot();
+      const move = new THREE.Vector3();
+      if (keys.has("KeyW") || keys.has("ArrowUp")) move.z -= 1;
+      if (keys.has("KeyS") || keys.has("ArrowDown")) move.z += 1;
+      if (keys.has("KeyA") || keys.has("ArrowLeft")) move.x -= 1;
+      if (keys.has("KeyD") || keys.has("ArrowRight")) move.x += 1;
+      move.x += gamepadMove.x;
+      move.z += gamepadMove.y;
+      move.x += touchMove.x;
+      move.z += touchMove.y;
+      const moveStrength = Math.min(move.length(), 1);
+      if (moveStrength > 0) {
+        lastInputTime = performance.now();
+        if (move.lengthSq() > 1) move.normalize();
+        move.applyAxisAngle(new THREE.Vector3(0, 1, 0), player.yaw);
+        const speed = sprintToggled ? 8.5 : 5.2;
+        const bounds = getMovementBounds();
+        const nextX = THREE.MathUtils.clamp(camera.position.x + move.x * speed * delta, bounds.minX, bounds.maxX);
+        const nextZ = THREE.MathUtils.clamp(camera.position.z + move.z * speed * delta, bounds.minZ, bounds.maxZ);
+        if (!isBlockedAt(camera.position.x, camera.position.z, nextX, nextZ)) {
+          camera.position.x = nextX;
+          camera.position.z = nextZ;
+        } else {
+          if (!isBlockedAt(camera.position.x, camera.position.z, nextX, camera.position.z)) camera.position.x = nextX;
+          if (!isBlockedAt(camera.position.x, camera.position.z, camera.position.x, nextZ)) camera.position.z = nextZ;
+        }
+        const sprinting = sprintToggled;
+        walkPhase += delta * (sprinting ? 13 : 9);
+      }
+      const gait = Math.sin(walkPhase);
+      gun.position.y = gait * .012 * moveStrength;
+      playerArms[0].rotation.x = gait * .16 * moveStrength;
+      playerArms[1].rotation.x = -gait * .16 * moveStrength;
+      playerArms[0].rotation.z = -.04 * moveStrength;
+      playerArms[1].rotation.z = .04 * moveStrength;
+      const wasGrounded = player.grounded;
+      player.verticalVelocity -= 18 * delta;
+      camera.position.y += player.verticalVelocity * delta;
+      const floorY = mapRoot
+        ? (mapSurfaceHeightAt(camera.position.x, camera.position.z, camera.position.y - 1.7 + .2) ?? 0)
+        : 0;
+      const cameraFloorY = floorY + 1.7;
+      const steppingUp = wasGrounded && cameraFloorY > camera.position.y && cameraFloorY - camera.position.y <= .55;
+      if (camera.position.y <= cameraFloorY || steppingUp) {
+        camera.position.y = cameraFloorY;
+        player.verticalVelocity = 0;
+        player.grounded = true;
+      }
+      viewArms.position.y = player.grounded ? 0 : .045;
+      gun.position.z = gunKick;
+      gunKick = Math.max(0, gunKick - delta * .55);
+      for (const pickup of pickups) {
+        pickup.group.rotation.y += delta * 1.3;
+        pickup.group.position.y = pickup.baseY + .07 + Math.sin(elapsed * 2 + pickup.phase) * .045;
+      }
+      updatePickupTarget();
+
+      pickupRespawnTimer = Math.max(0, pickupRespawnTimer - delta);
+      if (pickupRespawnTimer === 0 && pickups.length < 4) {
+        spawnPickups();
+        pickupRespawnTimer = pickups.length < 4 ? 3 : 9;
+      }
+      spawnDelay = Math.max(0, spawnDelay - delta);
+      if (enemies.length === 0 && spawnDelay === 0 && enemiesDeployed && active && player.alive) {
+        let spawned = 0;
+        for (let i = 0; i < 2 + player.wave; i++) if (makeEnemy()) spawned++;
+        if (spawned === 0) spawnDelay = 1.5;
+      }
+      for (const enemy of enemies) {
+        const toPlayer = new THREE.Vector3(camera.position.x - enemy.position.x, 0, camera.position.z - enemy.position.z);
+        const distance = toPlayer.length();
+        const walking = distance > 2.2;
+        if (walking) {
+          toPlayer.normalize();
+          const step = enemy.userData.speed * delta;
+          const nextX = enemy.position.x + toPlayer.x * step;
+          const bounds = getMovementBounds();
+          const boundedX = THREE.MathUtils.clamp(nextX, bounds.minX + .55, bounds.maxX - .55);
+          if (!isBlockedAt(enemy.position.x, enemy.position.z, boundedX, enemy.position.z, .42, enemy.position.y - 1.02, enemy, false)) {
+            enemy.position.x = boundedX;
+          }
+          const nextZ = enemy.position.z + toPlayer.z * step;
+          const boundedZ = THREE.MathUtils.clamp(nextZ, bounds.minZ + .55, bounds.maxZ - .55);
+          if (!isBlockedAt(enemy.position.x, enemy.position.z, enemy.position.x, boundedZ, .42, enemy.position.y - 1.02, enemy, false)) {
+            enemy.position.z = boundedZ;
+          }
+          const moved = Math.hypot(enemy.position.x - (enemy.userData.lastX ?? enemy.position.x), enemy.position.z - (enemy.userData.lastZ ?? enemy.position.z));
+          enemy.userData.stuckTime = moved < .002 ? (enemy.userData.stuckTime || 0) + delta : 0;
+          enemy.userData.lastX = enemy.position.x;
+          enemy.userData.lastZ = enemy.position.z;
+          if (enemy.userData.stuckTime > 2.2) {
+            const recovery = findEnemyPosition(enemy.position.x, enemy.position.z, [1.5, 2.5, 3.5, 4.5], enemy, 2.2);
+            if (recovery) {
+              enemy.position.set(recovery.x, 1.02, recovery.z);
+              enemy.userData.lastX = recovery.x;
+              enemy.userData.lastZ = recovery.z;
+            }
+            enemy.userData.stuckTime = 0;
+          }
+        }
+        const gait = walking ? Math.sin(elapsed * 8 + enemy.userData.gait) : 0;
+        enemy.position.y = 1.035 + Math.abs(gait) * .02 + Math.sin(elapsed * 2.5 + enemy.userData.wobble) * .004;
+        enemy.rotation.y = Math.atan2(-toPlayer.x, -toPlayer.z);
+        enemy.userData.head.rotation.y = Math.sin(elapsed * 1.8 + enemy.userData.wobble) * .12;
+        if (enemy.userData.arms[0]) enemy.userData.arms[0].rotation.x = -gait * .38;
+        enemy.userData.legs[0].rotation.x = gait * .48;
+        enemy.userData.legs[1].rotation.x = -gait * .48;
+        const rig = enemy.userData.rig;
+        if (rig.leftLeg) rig.leftLeg.bone.quaternion.copy(rig.leftLeg.base).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), gait * .52));
+        if (rig.rightLeg) rig.rightLeg.bone.quaternion.copy(rig.rightLeg.base).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -gait * .52));
+        enemy.userData.attack -= delta;
+        enemy.userData.contact -= delta;
+        if (distance < 16 && enemy.userData.attack <= 0) {
+          fireEnemyWeapon(enemy);
+          enemy.userData.attack = 1.6 + Math.random() * 1.1;
+        }
+        if (distance < 2.6 && enemy.userData.contact <= 0) {
+          damage(8);
+          enemy.userData.contact = 1.2;
+        }
+      }
+      updateEnemyProjectiles(delta);
+    }
+
+    let lastFrameTime = 0;
+    function animate(timestamp = 0) {
+      requestAnimationFrame(animate);
+      const interval = !active ? 1000 : enemiesDeployed || keys.size || firing || gamepadFiring || timestamp - lastInputTime < 750
+        ? 1000 / 20
+        : 1000 / 12;
+      if (timestamp - lastFrameTime < interval) return;
+      lastFrameTime = timestamp;
+      const delta = Math.min(clock.getDelta(), .05);
+      update(delta, clock.elapsedTime);
+      renderer.render(scene, camera);
+    }
+    updateHud();
+    mapStatus.textContent = "Training Arena ready. Select Start Game when you are ready.";
+    animate();
+  
+    // Stop browser gestures from zooming the game on touch screens. Game controls
+    // continue to receive pointer events because the gameplay surfaces use touch-action:none.
+    for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
+      document.addEventListener(type, event => event.preventDefault(), { passive: false });
+    }
+    document.addEventListener("touchmove", event => {
+      if (event.scale && event.scale !== 1) event.preventDefault();
+    }, { passive: false });
+    let lastTouchEnd = 0;
+    document.addEventListener("touchend", event => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 320) event.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+    document.addEventListener("dblclick", event => event.preventDefault(), { passive: false });
+    window.addEventListener("orientationchange", () => {
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 180);
+    });
+
+</script>
+</body>
+</html>

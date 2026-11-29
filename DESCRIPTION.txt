@@ -1,0 +1,1 @@
+Cyber Breach is a browser-based sci-fi FPS with selectable 3D maps, three weapons, waves of red robot enemies, mobile touch controls, and a desktop HUD. Explore, aim, shoot, reload, and survive. Includes local music, a pause menu, and a Mac-friendly launcher.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 200" fill="none">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#172d3b"/><stop offset=".62" stop-color="#0d1825"/><stop offset="1" stop-color="#08111a"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#ffb45e" stop-opacity=".36"/><stop offset="1" stop-color="#ffb45e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#78909a"/><stop offset=".35" stop-color="#304753"/><stop offset="1" stop-color="#101c27"/></linearGradient>
+ <filter id="glow" x="-.6" y="-.6" width="2.2" height="2.2"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" stroke="#78c9c8" stroke-opacity=".07"/></pattern>
+</defs>
+<rect width="340" height="200" rx="12" fill="url(#bg)"/><rect width="340" height="200" rx="12" fill="url(#grid)"/>
+<ellipse cx="170" cy="105" rx="145" ry="100" fill="url(#aura)"/>
+<path d="M18 164h304M25 170h290" stroke="#6adbd2" stroke-opacity=".24"/>
+<path d="M17 18h38M17 18v20M323 18h-38M323 18v20M17 182h38M17 182v-20M323 182h-38M323 182v-20" stroke="#ffb45e" stroke-opacity=".65" stroke-width="2"/>
+<text x="26" y="31" fill="#b7d0d3" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="2">PILOT  /  VANGUARD</text>
+<g stroke="#ffd09a" stroke-width="2.5" stroke-linejoin="round">
+ <path d="m132 62 18-17 39 0 19 18-5 39-22 22h-25l-21-22z" fill="url(#metal)"/>
+ <path d="m143 76 13-12h27l14 12-4 14h-46z" fill="#101a24"/><path d="M151 80h37l-4 9h-29z" fill="#ffb25c" stroke="none" filter="url(#glow)"/>
+ <path d="m128 122-38 5-27 28 17 19 42-7 20-17h76l20 17 42 7 17-19-27-28-38-5-23 17h-58z" fill="url(#metal)"/>
+ <path d="m147 140 23-8 23 8 12 31h-70z" fill="#182a35"/><path d="m159 145 11-6 11 6v18h-22z" fill="#f1a25c" stroke="none"/>
+ <path d="M127 160h20m66 0h20" stroke="#ffb45e" stroke-width="4"/>
+</g>
+</svg>

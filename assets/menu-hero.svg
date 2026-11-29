@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" fill="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#122a3a"/><stop offset=".55" stop-color="#101b2b"/><stop offset="1" stop-color="#070e16"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#53e9dc" stop-opacity=".45"/><stop offset="1" stop-color="#53e9dc" stop-opacity="0"/></radialGradient>
+ <linearGradient id="armor" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#44616c"/><stop offset=".45" stop-color="#1b303b"/><stop offset="1" stop-color="#0d1823"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a3fff5"/><stop offset="1" stop-color="#42aebd"/></linearGradient>
+ <filter id="glow" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="960" height="420" fill="url(#sky)"/>
+<circle cx="505" cy="170" r="250" fill="url(#halo)"/>
+<circle cx="770" cy="96" r="62" fill="#62d9dd" opacity=".08"/>
+<path d="M0 295h960" stroke="#6bf5e7" stroke-opacity=".5"/>
+<path d="M0 311h960M0 342h960M0 385h960M68 420l352-125m98 125L470 295m254 125L524 295m322 125L540 295" stroke="#51d8d1" stroke-opacity=".14"/>
+<g fill="#09131d" stroke="#438b97" stroke-opacity=".48" stroke-width="2">
+ <path d="M0 295v-133l45-26 52 25v134zM104 295V99l59-30 48 28v198zM226 295v-96l53-29 46 30v95zM759 295V143l48-27 57 31v148zM876 295V88l38-24 46 21v210z"/>
+</g>
+<g stroke="#4bc8c5" stroke-opacity=".25" stroke-width="3">
+ <path d="M22 189h21m-21 21h21m-21 21h21m96-119h20m-20 23h20m-20 23h20m651 2h22m-22 23h22m-22 23h22m91-98h15m-15 22h15m-15 22h15"/>
+</g>
+<ellipse cx="493" cy="354" rx="180" ry="22" fill="#45e6db" opacity=".1" filter="url(#soft)"/>
+<!-- armored enforcer -->
+<g stroke="url(#edge)" stroke-width="4" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M447 82 483 60l44 5 37 29-9 77-29 30-70-7-24-36z" fill="url(#armor)"/>
+ <path d="m455 111 30-20 49 3 20 26-10 27-37 14-47-12-11-18z" fill="#101d29" stroke-width="3"/>
+ <path d="M462 123h66l-8 18h-50z" fill="#ff5575" stroke="#ff8b9d" stroke-width="2"/>
+ <path d="m418 183-42 26-29 69 26 23 61-37 22-55zM548 184l40 20 32 63-23 26-58-35-22-55z" fill="url(#armor)"/>
+ <path d="m421 179 45-20 65 2 44 27-14 80-44 26h-70l-41-35z" fill="url(#armor)"/>
+ <path d="m450 203 36-17 36 6 23 25-14 49-42 14-47-21z" fill="#132630" stroke-width="3"/>
+ <path d="M461 220h54v8h-54zM468 240h41v6h-41z" fill="#55e5dc" stroke="none" opacity=".7"/>
+ <path d="m430 270-11 72 31 13 31-63-11-30zM528 269l-4 32 37 55 29-16-27-75z" fill="url(#armor)"/>
+ <path d="m415 337 39 4-9 25h-49zM535 337l42-5 20 27-47 10z" fill="#0b141d"/>
+</g>
+<!-- aimed pulse weapon -->
+<g stroke-linejoin="round" filter="url(#glow)">
+ <path d="m585 242 44-17 11 9 94-6 24 15-17 17-100-3-19 15-34-8z" fill="#142b37" stroke="#79caff" stroke-width="3"/>
+ <path d="m657 233 66-3m-80 37 22-19 3-10m30-10 1 23" stroke="#59e7e0" stroke-width="3"/>
+ <path d="m619 269-7 35-20 5-8-5 9-43" fill="#172630" stroke="#71d4e8" stroke-width="3"/>
+ <circle cx="748" cy="243" r="6" fill="#b5fff9"/>
+</g>
+<path d="M0 0h960v420H0z" stroke="#6cf6e7" stroke-opacity=".32" stroke-width="2"/>
+</svg>
