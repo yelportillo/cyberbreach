@@ -13,10 +13,11 @@
       --muted: #9fb6bf;
     }
     * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; overflow: hidden; background: #071017; overscroll-behavior: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; overflow: hidden; background: #071017; overscroll-behavior: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
     body { color: #edf9f7; }
-    #game { position: fixed; inset: 0; }
-    #game canvas { display: block; width: 100%; height: 100%; cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #game { position: fixed; inset: 0; touch-action: none !important; }
+    #game *, .hud, .hud * { touch-action: none !important; }
+    #game canvas { display: block; width: 100%; height: 100%; cursor: none; touch-action: none !important; user-select: none; -webkit-user-select: none; }
     .grain {
       position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .13;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.23'/%3E%3C/svg%3E");
@@ -242,7 +243,7 @@
       .ammo { right: 12px; bottom: calc(168px + env(safe-area-inset-bottom)); }
       .touch-controls { width: 142px; height: 142px; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
       .touch-joystick { width: 132px; height: 132px; left: max(12px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); }
-      .touch-look-area { top: 64px; bottom: calc(160px + env(safe-area-inset-bottom)); width: 56%; }
+      .touch-look-area { top: 64px; bottom: calc(160px + env(safe-area-inset-bottom)); width: 60%; }
       .panel { padding: clamp(16px, 4vw, 28px); }
       .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .map-controls { flex-wrap: wrap; }
@@ -628,7 +629,7 @@
     function addXP(amount){rpgSave.xp+=amount; while(rpgSave.xp>=rpgSave.level*100){rpgSave.xp-=rpgSave.level*100;rpgSave.level++;announce(`LEVEL UP — LEVEL ${rpgSave.level}`);} refreshRpgHud();}
     function interactRPG(){if(!active)return; const d=Math.hypot(camera.position.x-nexus.position.x,camera.position.z-nexus.position.z); if(d>4){announce("Move closer to NEXUS");return;} if(rpgSave.questStage===0){rpgSave.questStage=1;dialogueBox.textContent="NEXUS: The Enforcers seized the relay. Clear five units and bring me the access key. The command core is hiding behind them.";} else if(rpgSave.questStage===1&&rpgSave.questKills>=5){rpgSave.questStage=2;dialogueBox.textContent="NEXUS: You recovered the key. The uplink is open. Take this combat upgrade and shut down the core.";} else if(rpgSave.questStage===2){rpgSave.questStage=3;addXP(150);player.health=Math.min(150,player.health+50);dialogueBox.textContent="NEXUS: Upgrade installed. The command core is marked on your HUD. Keep moving, Ranger.";} else {dialogueBox.textContent="NEXUS: The core is still active. Keep clearing Enforcers and survive the next wave.";} dialogueBox.style.display="block"; refreshRpgHud(); setTimeout(()=>dialogueBox.style.display="none",5200);}
     refreshRpgHud();
-    const campaign = { maxWave: 4, pilot: "cyber", gear: "standard" };
+    const campaign = { pilot: "cyber", gear: "standard" };
     const keys = new Set();
     const enemies = [];
     const enemyMaterial = new THREE.MeshStandardMaterial({ color: 0x632937, emissive: 0x260912, emissiveIntensity: .8, roughness: .34, metalness: .72 });
@@ -1744,7 +1745,7 @@
       if (!spawn) return null;
       group.position.set(spawn.x, 1.02, spawn.z);
       group.frustumCulled = false;
-      group.userData = { isEnemyRoot: true, health: 2, speed: 1.1 + Math.random() * .45, attack: 2 + Math.random() * 1.5, contact: 0, wobble: Math.random() * Math.PI * 2, gait: Math.random() * Math.PI * 2, body, head, arms, legs, weapon, rig, stuckTime: 0, lastX: spawn.x, lastZ: spawn.z };
+      group.userData = { isEnemyRoot: true, health: 2 + Math.floor((player.wave - 1) / 4), speed: 1.1 + Math.random() * .45 + Math.min((player.wave - 1) * .025, .8), attack: 2 + Math.random() * 1.5, contact: 0, wobble: Math.random() * Math.PI * 2, gait: Math.random() * Math.PI * 2, body, head, arms, legs, weapon, rig, stuckTime: 0, lastX: spawn.x, lastZ: spawn.z };
       scene.add(group);
       enemies.push(group);
       return group;
@@ -1811,7 +1812,7 @@
       spawnShield = 10;
       deployPrompt.classList.remove("show");
       let spawned = 0;
-      for (let i = 0; i < 2 + player.wave; i++) if (makeEnemy()) spawned++;
+      for (let i = 0; i < 2 + Math.min(player.wave, 14); i++) if (makeEnemy()) spawned++;
       if (spawned === 0) spawnDelay = 2.5;
       announce("ENEMIES INBOUND — 10 SEC SHIELD");
     }
@@ -1887,21 +1888,11 @@
           addXP(25);
           if (rpgSave.questStage === 1 && rpgSave.questKills < 5) { rpgSave.questKills++; refreshRpgHud(); if (rpgSave.questKills === 5) announce("QUEST UPDATED — RETURN TO NEXUS"); }
           if (enemies.length === 0) {
-            if (player.wave >= campaign.maxWave) {
-              active = false;
-              player.alive = false;
-              stopMusic();
-              overlay.querySelector(".eyebrow").textContent = "CAMPAIGN COMPLETE · CHAPTER 01";
-              overlay.querySelector("h1").innerHTML = `CORE<br><span>DISABLED</span>`;
-              overlay.querySelector(".subtitle").textContent = `You recovered the access key and shut down the Enforcer command core. Eliminations: ${player.score}.`;
-              startButton.textContent = "Play Campaign Again";
-              overlay.classList.remove("hidden");
-            } else {
-              player.wave += 1;
-              spawnDelay = 1.6;
-              const beats = ["RELAY RESTORED — THE VAULT IS OPEN", "ACCESS KEY RECOVERED — ENFORCER INBOUND", "FINAL WAVE — SHUT DOWN THE COMMAND CORE"];
-              announce(`MISSION ${player.wave}: ${beats[Math.min(player.wave - 2, 2)]}`);
-            }
+            // Endless survival: every cleared wave advances until the player is defeated.
+            player.wave += 1;
+            spawnDelay = 1.6;
+            const beats = ["RELAY RESTORED — THE VAULT IS OPEN", "ACCESS KEY RECOVERED — ENFORCER INBOUND", "ENDLESS ASSAULT — SURVIVE"];
+            announce(`WAVE ${player.wave}: ${beats[Math.min(player.wave - 2, 2)]}`);
           }
         }
       }
@@ -2085,33 +2076,49 @@
       touchJoystickKnob.style.top = `calc(50% + ${clampedY}px)`;
       lastInputTime = performance.now();
     }
-    touchLookArea.addEventListener("pointerdown", event => {
-      if (!active || touchLookPointerId !== null) return;
+    // Mobile camera look: listen at document level so touch drags still work
+    // when a browser targets the canvas/HUD instead of the visual look overlay.
+    let globalTouchLookPointerId = null;
+    function isTouchLookTarget(target) {
+      if (target.closest?.("#touchJoystick, .touch-controls, button, input, select, .overlay")) return false;
+      return true;
+    }
+    document.addEventListener("pointerdown", event => {
+      if (!active || event.pointerType !== "touch" || globalTouchLookPointerId !== null) return;
+      if (event.clientX < innerWidth * .40 || !isTouchLookTarget(event.target)) return;
       event.preventDefault();
-      touchLookPointerId = event.pointerId;
+      globalTouchLookPointerId = event.pointerId;
       lastTouchLookX = event.clientX;
       lastTouchLookY = event.clientY;
-      touchLookArea.setPointerCapture(event.pointerId);
-    });
-    touchLookArea.addEventListener("pointermove", event => {
-      if (event.pointerId !== touchLookPointerId || !active) return;
+      try { event.target.setPointerCapture?.(event.pointerId); } catch (_) {}
+    }, { passive: false });
+    document.addEventListener("pointermove", event => {
+      if (event.pointerId !== globalTouchLookPointerId || !active) return;
       event.preventDefault();
-      player.yaw -= (event.clientX - lastTouchLookX) * .005;
-      player.pitch -= (event.clientY - lastTouchLookY) * .005;
+      const dx = event.clientX - lastTouchLookX;
+      const dy = event.clientY - lastTouchLookY;
+      player.yaw -= dx * .006;
+      player.pitch -= dy * .006;
       player.pitch = THREE.MathUtils.clamp(player.pitch, -1.35, 1.35);
       camera.rotation.set(player.pitch, player.yaw, 0);
       lastTouchLookX = event.clientX;
       lastTouchLookY = event.clientY;
       lastInputTime = performance.now();
-    });
-    function endTouchLook(event) {
-      if (event.pointerId !== touchLookPointerId) return;
-      touchLookPointerId = null;
+    }, { passive: false });
+    function endGlobalTouchLook(event) {
+      if (event.pointerId !== globalTouchLookPointerId) return;
+      globalTouchLookPointerId = null;
       lastTouchLookX = null;
       lastTouchLookY = null;
     }
-    touchLookArea.addEventListener("pointerup", endTouchLook);
-    touchLookArea.addEventListener("pointercancel", endTouchLook);
+    document.addEventListener("pointerup", endGlobalTouchLook);
+    document.addEventListener("pointercancel", endGlobalTouchLook);
+    window.addEventListener("blur", () => {
+      globalTouchLookPointerId = null;
+      lastTouchLookX = lastTouchLookY = null;
+      touchMove.x = touchMove.y = 0;
+    });
+
     document.addEventListener("keydown", event => {
       if (active) lastInputTime = performance.now();
       keys.add(event.code);
@@ -2418,7 +2425,7 @@
       spawnDelay = Math.max(0, spawnDelay - delta);
       if (enemies.length === 0 && spawnDelay === 0 && enemiesDeployed && active && player.alive) {
         let spawned = 0;
-        for (let i = 0; i < 2 + player.wave; i++) if (makeEnemy()) spawned++;
+        for (let i = 0; i < 2 + Math.min(player.wave, 14); i++) if (makeEnemy()) spawned++;
         if (spawned === 0) spawnDelay = 1.5;
       }
       for (const enemy of enemies) {
@@ -2499,7 +2506,8 @@
       document.addEventListener(type, event => event.preventDefault(), { passive: false });
     }
     document.addEventListener("touchmove", event => {
-      if (event.scale && event.scale !== 1) event.preventDefault();
+      // Pointer Events drive movement/aiming; cancel the browser's competing pan/pinch gestures.
+      if (active || (event.scale && event.scale !== 1)) event.preventDefault();
     }, { passive: false });
     let lastTouchEnd = 0;
     document.addEventListener("touchend", event => {
