@@ -755,9 +755,13 @@
       mapRoot.position.z -= center.z * scale;
       mapRoot.updateMatrixWorld(true);
       const scaledBounds = new THREE.Box3().setFromObject(mapRoot);
+      // Pick the lowest broad, walkable surface as the map's ground plane.
+      // Choosing the largest surface alone can select an elevated roof/platform,
+      // which shifts the whole level and makes the player and pickups appear to float.
       let groundY = scaledBounds.min.y;
-      let groundArea = 0;
+      let groundSurfaceY = Infinity;
       let walkableBounds = null;
+      let bestGroundScore = -Infinity;
       mapRoot.traverse(object => {
         if (!object.isMesh) return;
         const meshBounds = new THREE.Box3().setFromObject(object);
@@ -767,13 +771,19 @@
         const area = width * depth;
         const namedWalkable = /ground|floor|road|street|terrain|landscape|island|platform/i.test(object.name);
         const isBroadSurface = area >= 16 && thickness <= Math.max(.5, Math.max(width, depth) * .06);
-        if ((!namedWalkable && !isBroadSurface) || area < groundArea || area < 1 ||
+        if ((!namedWalkable && !isBroadSurface) || area < 1 ||
           thickness > Math.max(1, Math.max(width, depth) * .1)) return;
-        groundArea = area;
-        walkableBounds = meshBounds;
-        groundY = meshBounds.max.y;
+        // Prefer explicitly named ground/floor meshes; within the same class,
+        // use the lowest candidate rather than an upper deck or roof.
+        const score = (namedWalkable ? 1e9 : 0) - meshBounds.min.y * 1e5 + Math.min(area, 1e4);
+        if (score > bestGroundScore) {
+          bestGroundScore = score;
+          groundSurfaceY = meshBounds.min.y;
+          walkableBounds = meshBounds;
+          groundY = meshBounds.max.y;
+        }
       });
-      mapRoot.position.y -= groundY;
+      mapRoot.position.y -= Number.isFinite(groundSurfaceY) ? groundSurfaceY : groundY;
       mapRoot.updateMatrixWorld(true);
       hemisphereLight.intensity = 1.35;
       keyLight.intensity = 2.25;
