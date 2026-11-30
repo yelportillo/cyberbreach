@@ -263,6 +263,46 @@
       .touch-look-area { width: 52%; }
     }
 
+    @media (max-width: 600px) {
+      #mapRadar { top: 64px !important; right: 8px !important; width: 112px !important; height: 116px !important; opacity: .92; }
+      #rpgHud { max-width: 170px !important; font-size: 9px !important; }
+    }
+
+    /* Mobile viewport/safe-area correction: avoid clipping under browser bars and notches. */
+    :root { --app-width: 100vw; --app-height: 100dvh; }
+    html, body { width: 100%; height: var(--app-height); min-height: var(--app-height); }
+    #game { inset: 0 auto auto 0; width: var(--app-width); height: var(--app-height); }
+    #game > canvas { width: 100% !important; height: 100% !important; }
+    .hud { inset: 0 auto auto 0; width: var(--app-width); height: var(--app-height); overflow: hidden; }
+    .overlay { inset: 0 auto auto 0; width: var(--app-width); height: var(--app-height); min-height: 0; }
+    @media (max-width: 760px), (pointer: coarse) {
+      .topbar { top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); }
+      #rpgHud { top: max(52px, calc(env(safe-area-inset-top) + 42px)) !important; left: max(10px, env(safe-area-inset-left)) !important; max-width: min(42vw, 170px) !important; max-height: 18vh; overflow: hidden; }
+      #mapRadar { top: max(54px, calc(env(safe-area-inset-top) + 44px)) !important; right: max(8px, env(safe-area-inset-right)) !important; }
+      .bottom-left { bottom: calc(158px + env(safe-area-inset-bottom)); }
+      .ammo { bottom: calc(158px + env(safe-area-inset-bottom)); }
+      .touch-controls { bottom: max(8px, env(safe-area-inset-bottom)); }
+      .touch-joystick { bottom: max(12px, env(safe-area-inset-bottom)); }
+      .touch-look-area { top: max(112px, calc(env(safe-area-inset-top) + 100px)); bottom: calc(154px + env(safe-area-inset-bottom)); }
+      .panel { max-height: calc(var(--app-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px); }
+    }
+    @media (max-width: 420px) and (orientation: portrait) {
+      #mapRadar { width: 100px !important; height: 106px !important; }
+      #rpgHud { max-width: 42vw !important; font-size: 8px !important; padding: 7px 8px !important; }
+      .topbar .wave strong { font-size: 17px; }
+      .bottom-left { width: min(126px, 36vw); }
+      .ammo strong { font-size: 25px; }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      .touch-controls { width: 116px; height: 116px; }
+      .touch-controls button { min-width: 36px; min-height: 36px; width: 38px; height: 38px; }
+      .touch-joystick { width: 104px; height: 104px; }
+      .touch-joystick-knob { width: 44px; height: 44px; }
+      .touch-look-area { top: 54px; bottom: calc(118px + env(safe-area-inset-bottom)); }
+      .bottom-left, .ammo { bottom: calc(122px + env(safe-area-inset-bottom)); }
+      #mapRadar { width: 96px !important; height: 100px !important; top: 48px !important; }
+      #rpgHud { top: 48px !important; max-height: 72px; }
+    }
   </style>
 </head>
 <body>
@@ -276,6 +316,11 @@
     </div>
     <div id="rpgHud" style="position:absolute;left:18px;top:72px;max-width:270px;padding:10px 12px;background:#071017c9;border:1px solid #66f3e54a;color:#bcd1d1;font:10px/1.5 system-ui;letter-spacing:.08em;pointer-events:none"><b id="levelText" style="color:#66f3e5">LEVEL 1 · 0 XP</b><br><span id="questText">Find NEXUS, your signal guide. Press E to talk.</span></div>
     <div id="dialogueBox" style="display:none;position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:min(90vw,520px);padding:16px 20px;background:#071017ed;border:1px solid #66f3e5;color:#e8fffb;font:14px/1.5 system-ui;pointer-events:auto;text-align:center"></div>
+    <div id="mapRadar" aria-label="Map navigation radar" style="position:absolute;right:18px;top:76px;width:156px;height:156px;padding:6px;background:#06131ddd;border:1px solid #66f3e58a;border-radius:10px;box-shadow:0 0 18px #00d9cf24;pointer-events:none;z-index:2">
+      <div style="display:flex;justify-content:space-between;color:#9fcac8;font:700 8px/1.2 system-ui;letter-spacing:.14em;margin:0 2px 4px"><span>TACTICAL MAP</span><span>N ↑</span></div>
+      <div style="display:flex;justify-content:space-between;gap:6px;color:#d4e8e8;font:700 8px/1.2 system-ui;margin:0 2px 4px"><span style="color:#ff647e">● ENEMIES <b id="radarEnemyCount">0</b></span><span style="color:#66fff0">▲ YOU</span><span style="color:#ffd66b">● LOOT</span></div>
+      <canvas id="mapRadarCanvas" width="288" height="264" style="display:block;width:100%;height:calc(100% - 15px)"></canvas>
+    </div>
     <div class="crosshair"></div>
     <div class="hitmarker" id="hitmarker"></div>
     <div class="toast" id="toast"></div>
@@ -559,6 +604,27 @@
     gunPackLoaded = true;
     updatePackLoadState();
     camera.add(gun);
+
+    // First-person muzzle flash: attached to the barrel so it follows every
+    // weapon and remains aligned with the camera's -Z firing direction.
+    const muzzleFlash = new THREE.Group();
+    const muzzleCore = new THREE.Mesh(
+      new THREE.SphereGeometry(.075, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfff4c2, transparent: true, opacity: .98, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    const muzzleOuter = new THREE.Mesh(
+      new THREE.ConeGeometry(.105, .38, 10),
+      new THREE.MeshBasicMaterial({ color: 0xff9b43, transparent: true, opacity: .82, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    muzzleOuter.rotation.x = -Math.PI / 2;
+    muzzleOuter.position.z = -.19;
+    muzzleFlash.add(muzzleCore, muzzleOuter);
+    muzzleFlash.position.set(.32, -.22, -1.2);
+    muzzleFlash.visible = false;
+    gun.add(muzzleFlash);
+    const muzzleLight = new THREE.PointLight(0xffa34d, 0, 3.2, 2);
+    muzzleLight.position.copy(muzzleFlash.position);
+    gun.add(muzzleLight);
     scene.add(camera);
 
     const weaponTypes = {
@@ -697,6 +763,8 @@
     let spawnDelay = 0;
     let pickupRespawnTimer = 0;
     let gunKick = 0;
+    let gunFlashTimer = 0;
+    let reloadAnimationTimer = 0;
     let walkPhase = 0;
     let lastInputTime = 0;
     let audioContext;
@@ -755,35 +823,63 @@
       mapRoot.position.z -= center.z * scale;
       mapRoot.updateMatrixWorld(true);
       const scaledBounds = new THREE.Box3().setFromObject(mapRoot);
-      // Pick the lowest broad, walkable surface as the map's ground plane.
-      // Choosing the largest surface alone can select an elevated roof/platform,
-      // which shifts the whole level and makes the player and pickups appear to float.
-      let groundY = scaledBounds.min.y;
-      let groundSurfaceY = Infinity;
-      let walkableBounds = null;
-      let bestGroundScore = -Infinity;
+      // Determine the actual walkable ground from upward-facing triangles.
+      // Bounding boxes are not reliable for imported GLBs: a mesh named
+      // "Plane" may contain walls, roofs and floor in one geometry, making
+      // its Y bounds look tall even though its real floor is perfectly flat.
+      // The old bounds fallback could therefore align a building's underside
+      // or a decorative prop instead of the map floor.
+      let groundY = Infinity;
+      const walkableTriangles = [];
+      const a = new THREE.Vector3();
+      const b = new THREE.Vector3();
+      const c = new THREE.Vector3();
+      const ab = new THREE.Vector3();
+      const ac = new THREE.Vector3();
+      const normal = new THREE.Vector3();
+      const vertex = new THREE.Vector3();
       mapRoot.traverse(object => {
-        if (!object.isMesh) return;
-        const meshBounds = new THREE.Box3().setFromObject(object);
-        const width = meshBounds.max.x - meshBounds.min.x;
-        const depth = meshBounds.max.z - meshBounds.min.z;
-        const thickness = meshBounds.max.y - meshBounds.min.y;
-        const area = width * depth;
-        const namedWalkable = /ground|floor|road|street|terrain|landscape|island|platform/i.test(object.name);
-        const isBroadSurface = area >= 16 && thickness <= Math.max(.5, Math.max(width, depth) * .06);
-        if ((!namedWalkable && !isBroadSurface) || area < 1 ||
-          thickness > Math.max(1, Math.max(width, depth) * .1)) return;
-        // Prefer explicitly named ground/floor meshes; within the same class,
-        // use the lowest candidate rather than an upper deck or roof.
-        const score = (namedWalkable ? 1e9 : 0) - meshBounds.min.y * 1e5 + Math.min(area, 1e4);
-        if (score > bestGroundScore) {
-          bestGroundScore = score;
-          groundSurfaceY = meshBounds.min.y;
-          walkableBounds = meshBounds;
-          groundY = meshBounds.max.y;
+        if (!object.isMesh || !object.geometry?.attributes?.position) return;
+        const position = object.geometry.attributes.position;
+        const index = object.geometry.index;
+        const triangleCount = index ? index.count / 3 : position.count / 3;
+        for (let i = 0; i < triangleCount; i++) {
+          const ia = index ? index.getX(i * 3) : i * 3;
+          const ib = index ? index.getX(i * 3 + 1) : i * 3 + 1;
+          const ic = index ? index.getX(i * 3 + 2) : i * 3 + 2;
+          a.fromBufferAttribute(position, ia).applyMatrix4(object.matrixWorld);
+          b.fromBufferAttribute(position, ib).applyMatrix4(object.matrixWorld);
+          c.fromBufferAttribute(position, ic).applyMatrix4(object.matrixWorld);
+          ab.subVectors(b, a);
+          ac.subVectors(c, a);
+          normal.crossVectors(ab, ac);
+          const twiceArea = normal.length();
+          if (twiceArea < .04) continue;
+          normal.multiplyScalar(1 / twiceArea);
+          // Ignore walls, ceilings and steep decorative faces.
+          if (normal.y < .68) continue;
+          const y = (a.y + b.y + c.y) / 3;
+          groundY = Math.min(groundY, y);
+          walkableTriangles.push({ a: a.clone(), b: b.clone(), c: c.clone(), y, area: twiceArea * .5 });
         }
       });
-      mapRoot.position.y -= Number.isFinite(groundSurfaceY) ? groundSurfaceY : groundY;
+      let walkableBounds = null;
+      if (Number.isFinite(groundY)) {
+        // Use the connected base-level surface for movement limits. A small
+        // tolerance permits seams and gentle ramps without including rooftops.
+        const floorTolerance = Math.max(.3, maxDimension * scale * .012);
+        walkableBounds = new THREE.Box3();
+        walkableBounds.makeEmpty();
+        for (const tri of walkableTriangles) {
+          if (tri.y > groundY + floorTolerance) continue;
+          walkableBounds.expandByPoint(tri.a);
+          walkableBounds.expandByPoint(tri.b);
+          walkableBounds.expandByPoint(tri.c);
+        }
+      }
+      if (!Number.isFinite(groundY)) groundY = scaledBounds.min.y;
+      // Put the real floor plane at world Y=0 for every imported map.
+      mapRoot.position.y -= groundY;
       mapRoot.updateMatrixWorld(true);
       hemisphereLight.intensity = 1.35;
       keyLight.intensity = 2.25;
@@ -1812,6 +1908,10 @@
       }
       state.clip += loaded;
       state.reserve -= loaded;
+      reloadAnimationTimer = .72;
+      gunFlashTimer = 0;
+      muzzleFlash.visible = false;
+      muzzleLight.intensity = 0;
       updateHud();
       announce("Magazine loaded");
     }
@@ -1872,14 +1972,21 @@
 
 
     function spawnBulletVisual(endPoint, didHit) {
-      const origin = camera.getWorldPosition(new THREE.Vector3());
-      const direction = endPoint.clone().sub(origin);
+      // Start the tracer at the real muzzle in world space, not at the camera
+      // center. This keeps the visible shot attached to the barrel on every
+      // weapon and makes it converge precisely on the crosshair ray's impact.
+      gun.updateMatrixWorld(true);
+      camera.updateMatrixWorld(true);
+      const start = muzzleFlash.getWorldPosition(new THREE.Vector3());
+      const end = endPoint.clone();
+      const direction = end.clone().sub(start);
       const distance = direction.length();
       if (distance < 0.05) return;
-      const start = origin.clone().addScaledVector(direction.normalize(), 0.32);
-      const end = endPoint.clone();
+      direction.normalize();
+      // Move a fraction forward so the tracer doesn't z-fight with the muzzle.
+      start.addScaledVector(direction, 0.055);
       const tracerLength = Math.min(distance, 18);
-      const tracerEnd = start.clone().add(end.clone().sub(start).normalize().multiplyScalar(tracerLength));
+      const tracerEnd = start.clone().addScaledVector(direction, tracerLength);
       const tracerGeometry = new THREE.BufferGeometry().setFromPoints([start, tracerEnd]);
       const tracerMaterial = new THREE.LineBasicMaterial({
         color: equippedWeapon === "scatter" ? 0xffbd73 : 0x9efff4,
@@ -1940,7 +2047,13 @@
       }
       state.clip -= 1;
       fireCooldown = weapon.fireDelay;
-      gunKick = .09;
+      gunKick = Math.min(gunKick + (equippedWeapon === "scatter" ? .19 : .115), .28);
+      gunFlashTimer = equippedWeapon === "scatter" ? .105 : .075;
+      muzzleFlash.position.set(.32, -.22, equippedWeapon === "smg" ? -.91 : equippedWeapon === "scatter" ? -1.53 : -1.2);
+      muzzleLight.position.copy(muzzleFlash.position);
+      muzzleFlash.visible = true;
+      muzzleFlash.scale.setScalar(equippedWeapon === "scatter" ? 1.35 : .9 + Math.random() * .35);
+      muzzleLight.intensity = equippedWeapon === "scatter" ? 3.8 : 2.6;
       playShot();
       raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
       const targets = enemies.filter(enemy => enemy.userData.health > 0);
@@ -2268,9 +2381,13 @@
     });
     window.addEventListener("gamepadconnected", () => announce("Controller connected"));
     function resizeGameViewport() {
-      const bounds = root.getBoundingClientRect();
-      const viewWidth = Math.max(1, Math.round(bounds.width || window.visualViewport?.width || innerWidth));
-      const viewHeight = Math.max(1, Math.round(bounds.height || window.visualViewport?.height || innerHeight));
+      // Mobile browser chrome and notches change the usable viewport without
+      // always changing the layout viewport. Size the game to the visible area.
+      const vv = window.visualViewport;
+      const viewWidth = Math.max(1, Math.round(vv?.width || document.documentElement.clientWidth || innerWidth));
+      const viewHeight = Math.max(1, Math.round(vv?.height || document.documentElement.clientHeight || innerHeight));
+      document.documentElement.style.setProperty("--app-width", `${viewWidth}px`);
+      document.documentElement.style.setProperty("--app-height", `${viewHeight}px`);
       camera.aspect = viewWidth / viewHeight;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -2440,9 +2557,85 @@
       }
     }
 
+    const mapRadarCanvas = document.getElementById("mapRadarCanvas");
+    const mapRadarContext = mapRadarCanvas.getContext("2d");
+    let mapRadarTimer = 0;
+    function updateMapRadar(delta = 0.1) {
+      mapRadarTimer -= delta;
+      if (mapRadarTimer > 0) return;
+      mapRadarTimer = 0.12;
+      const ctx = mapRadarContext;
+      const w = mapRadarCanvas.width, h = mapRadarCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(2,12,19,.88)";
+      ctx.fillRect(0, 0, w, h);
+      const bounds = getMovementBounds();
+      const spanX = Math.max(1, bounds.maxX - bounds.minX);
+      const spanZ = Math.max(1, bounds.maxZ - bounds.minZ);
+      const pad = 12, innerW = w - pad * 2, innerH = h - pad * 2;
+      const px = x => pad + (x - bounds.minX) / spanX * innerW;
+      const pz = z => pad + (z - bounds.minZ) / spanZ * innerH;
+      ctx.strokeStyle = "rgba(102,243,229,.18)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        ctx.beginPath(); ctx.moveTo(pad + innerW*i/4, pad); ctx.lineTo(pad + innerW*i/4, h-pad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, pad + innerH*i/4); ctx.lineTo(w-pad, pad + innerH*i/4); ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(102,243,229,.7)";
+      ctx.strokeRect(pad, pad, innerW, innerH);
+      if (mapRoot) {
+        ctx.fillStyle = "rgba(101,150,164,.52)";
+        for (const b of mapCollisionBounds) {
+          if (b.max.y < 0.25 || b.min.y > 3.2) continue;
+          const bw=b.max.x-b.min.x, bd=b.max.z-b.min.z;
+          if (bw > spanX*.38 && bd > spanZ*.38) continue;
+          const x1=px(b.min.x), x2=px(b.max.x), y1=pz(b.min.z), y2=pz(b.max.z);
+          const rw=Math.max(1.5,Math.min(innerW,Math.abs(x2-x1))), rh=Math.max(1.5,Math.min(innerH,Math.abs(y2-y1)));
+          if (x2 < pad || x1 > w-pad || y2 < pad || y1 > h-pad) continue;
+          ctx.fillRect(Math.max(pad,Math.min(x1,x2)),Math.max(pad,Math.min(y1,y2)),rw,rh);
+        }
+      } else {
+        ctx.fillStyle = "rgba(101,150,164,.5)";
+        for (const b of arenaBlockers) {
+          const x1=px(b.minX*arenaScale), x2=px(b.maxX*arenaScale), y1=pz(b.minZ*arenaScale), y2=pz(b.maxZ*arenaScale);
+          ctx.fillRect(x1,y1,Math.max(2,x2-x1),Math.max(2,y2-y1));
+        }
+      }
+      // High-contrast hostile markers: glow + outer ring + bright core so enemies
+      // remain visible over dense neon geometry, including on small screens.
+      const liveEnemies = enemies.filter(enemy => enemy && enemy.position && enemy.userData.health > 0);
+      const enemyCount = document.getElementById("radarEnemyCount");
+      if (enemyCount) enemyCount.textContent = String(liveEnemies.length);
+      for (const enemy of liveEnemies) {
+        const ex = px(enemy.position.x), ey = pz(enemy.position.z);
+        ctx.save();
+        ctx.shadowColor = "#ff174d"; ctx.shadowBlur = 13;
+        ctx.fillStyle = "rgba(255,23,77,.24)";
+        ctx.beginPath(); ctx.arc(ex, ey, 9, 0, Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#ffd5df"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(ex, ey, 6.2, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = "#ff174d";
+        ctx.beginPath(); ctx.arc(ex, ey, 4.3, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(ex, ey, 1.35, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#ffd66b";
+      for (const pickup of pickups) { ctx.beginPath(); ctx.arc(px(pickup.group.position.x),pz(pickup.group.position.z),2.5,0,Math.PI*2); ctx.fill(); }
+      const x=px(camera.position.x), y=pz(camera.position.z);
+      ctx.save(); ctx.translate(x,y); ctx.rotate(-player.yaw);
+      ctx.fillStyle="#66fff0"; ctx.shadowColor="#66fff0"; ctx.shadowBlur=10;
+      ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(5,6); ctx.lineTo(0,3); ctx.lineTo(-5,6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.font="bold 10px system-ui"; ctx.fillStyle="#b8d7d5";
+      ctx.fillText("YOU", Math.min(w-28,Math.max(2,x+7)), Math.max(10,y-7));
+    }
+
     function update(delta, elapsed) {
       const gamepadMove = readGamepad(delta);
       if (!active || !player.alive) return;
+      updateMapRadar(delta);
       updateNexus(delta, elapsed);
       spawnShield = Math.max(0, spawnShield - delta);
       if (gamepadFiring) deployEnemies();
@@ -2496,8 +2689,19 @@
         player.grounded = true;
       }
       viewArms.position.y = player.grounded ? 0 : .045;
-      gun.position.z = gunKick;
-      gunKick = Math.max(0, gunKick - delta * .55);
+      // Smooth weapon handling: spring-like recoil, subtle aim recovery,
+      // timed muzzle flash, and a short lowered/tilted reload motion.
+      reloadAnimationTimer = Math.max(0, reloadAnimationTimer - delta);
+      gunFlashTimer = Math.max(0, gunFlashTimer - delta);
+      const reloadProgress = reloadAnimationTimer > 0 ? 1 - reloadAnimationTimer / .72 : 0;
+      const reloadDip = reloadAnimationTimer > 0 ? Math.sin(reloadProgress * Math.PI) : 0;
+      gun.position.z = gunKick + reloadDip * .075;
+      gun.position.y += reloadDip * -.105;
+      gun.rotation.x = -gunKick * 1.35 + reloadDip * .48;
+      gun.rotation.z = reloadDip * -.13;
+      gunKick = THREE.MathUtils.damp(gunKick, 0, 15, delta);
+      muzzleFlash.visible = gunFlashTimer > 0;
+      muzzleLight.intensity = gunFlashTimer > 0 ? (gunFlashTimer / .105) * 3.2 : 0;
       for (const pickup of pickups) {
         pickup.group.rotation.y += delta * 1.3;
         pickup.group.position.y = pickup.baseY + .07 + Math.sin(elapsed * 2 + pickup.phase) * .045;
