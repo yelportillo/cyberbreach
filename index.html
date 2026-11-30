@@ -539,6 +539,38 @@
       max-height: 100% !important;
     }
 
+
+    /* Give the tactical map enough physical room on phones instead of
+       shrinking the panel and squeezing its header/legend together. */
+    @media (max-width: 760px), (pointer: coarse) {
+      #mapRadar {
+        width: clamp(136px, 39vw, 164px) !important;
+        height: clamp(150px, 43vw, 178px) !important;
+        padding: 8px !important;
+        gap: 4px !important;
+      }
+      #mapRadar > div:first-child {
+        font-size: 8px !important;
+        gap: 6px !important;
+        letter-spacing: .05em !important;
+        margin-bottom: 4px !important;
+      }
+      #mapRadar > div:nth-child(2) {
+        font-size: 7px !important;
+        gap: 5px !important;
+        margin-bottom: 4px !important;
+      }
+    }
+    @media (max-width: 760px) and (orientation: landscape) {
+      #mapRadar {
+        width: 124px !important;
+        height: 132px !important;
+        padding: 6px !important;
+      }
+      #mapRadar > div:first-child { font-size: 7px !important; }
+      #mapRadar > div:nth-child(2) { font-size: 6px !important; }
+    }
+
   </style>
 </head>
 <body>
