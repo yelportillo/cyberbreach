@@ -178,6 +178,12 @@
     .map-select option { background: #071017; color: #bcd1d1; }
     #musicToggle { grid-column: 1 / -1; }
     .map-status { min-height: 14px; margin-top: 8px; color: var(--cyan); font-size: 9px; }
+
+    /* Stable WebGL sizing across desktop windows, mobile browsers and orientation changes. */
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+    #game > canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+    html, body { width: 100%; height: 100%; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
+
     #mapFile { display: none; }
     .map-library-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; grid-column: 1 / -1; margin-top: 6px; }
     .map-library-actions .map-button { min-width: 0; }
@@ -825,6 +831,7 @@
       const currentLoad = ++mapLoadId;
       startButton.disabled = true;
       mapStatus.textContent = `Loading ${name}...`;
+      resizeGameViewport();
       if (location.protocol === "file:") {
         reportMapLoadError(new Error("Open Start Cyber Breach.command to load maps and 3D assets."), name, currentLoad);
         return;
@@ -1854,6 +1861,65 @@
       }
     }
 
+
+    function spawnBulletVisual(endPoint, didHit) {
+      const origin = camera.getWorldPosition(new THREE.Vector3());
+      const direction = endPoint.clone().sub(origin);
+      const distance = direction.length();
+      if (distance < 0.05) return;
+      const start = origin.clone().addScaledVector(direction.normalize(), 0.32);
+      const end = endPoint.clone();
+      const tracerLength = Math.min(distance, 18);
+      const tracerEnd = start.clone().add(end.clone().sub(start).normalize().multiplyScalar(tracerLength));
+      const tracerGeometry = new THREE.BufferGeometry().setFromPoints([start, tracerEnd]);
+      const tracerMaterial = new THREE.LineBasicMaterial({
+        color: equippedWeapon === "scatter" ? 0xffbd73 : 0x9efff4,
+        transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending
+      });
+      const tracer = new THREE.Line(tracerGeometry, tracerMaterial);
+      tracer.frustumCulled = false;
+      scene.add(tracer);
+      setTimeout(() => {
+        scene.remove(tracer);
+        tracerGeometry.dispose();
+        tracerMaterial.dispose();
+      }, 75);
+
+      if (didHit) {
+        const sparkCount = 7;
+        const positions = [];
+        for (let i = 0; i < sparkCount; i++) {
+          positions.push(end.x, end.y, end.z);
+        }
+        const sparkGeometry = new THREE.BufferGeometry();
+        sparkGeometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        const sparkMaterial = new THREE.PointsMaterial({
+          color: 0xffd18a, size: 0.095, transparent: true, opacity: 1,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const sparks = new THREE.Points(sparkGeometry, sparkMaterial);
+        scene.add(sparks);
+        const directions = Array.from({length: sparkCount}, () =>
+          new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2)
+        );
+        const born = performance.now();
+        const animateSparks = () => {
+          const t = (performance.now() - born) / 190;
+          if (t >= 1) {
+            scene.remove(sparks); sparkGeometry.dispose(); sparkMaterial.dispose(); return;
+          }
+          const attr = sparkGeometry.attributes.position;
+          directions.forEach((v, i) => {
+            attr.setXYZ(i, end.x + v.x * t * .75, end.y + v.y * t * .75 - t * t * .45, end.z + v.z * t * .75);
+          });
+          attr.needsUpdate = true;
+          sparkMaterial.opacity = 1 - t;
+          requestAnimationFrame(animateSparks);
+        };
+        requestAnimationFrame(animateSparks);
+      }
+    }
+
     function shoot() {
       if (!active || !player.alive || fireCooldown > 0) return;
       const weapon = weaponTypes[equippedWeapon];
@@ -1873,7 +1939,11 @@
       const obstructions = mapRoot
         ? raycaster.intersectObjects(mapCollisionMeshes, false)
         : raycaster.intersectObject(arenaRoot, true);
-      if (hits.length && (!obstructions.length || hits[0].distance < obstructions[0].distance)) {
+      const targetIsFirst = hits.length && (!obstructions.length || hits[0].distance < obstructions[0].distance);
+      const impact = targetIsFirst ? hits[0].point : (obstructions.length ? obstructions[0].point : null);
+      const shotEnd = impact || camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(42).add(camera.position);
+      spawnBulletVisual(shotEnd, Boolean(impact));
+      if (targetIsFirst) {
         let enemy = hits[0].object;
         while (enemy && !enemy.userData.isEnemyRoot) enemy = enemy.parent;
         if (!enemy) return;
@@ -2188,15 +2258,23 @@
       if (document.hidden) pause();
     });
     window.addEventListener("gamepadconnected", () => announce("Controller connected"));
-    window.addEventListener("resize", () => {
-      const viewWidth = Math.max(1, window.visualViewport?.width || innerWidth);
-      const viewHeight = Math.max(1, window.visualViewport?.height || innerHeight);
+    function resizeGameViewport() {
+      const bounds = root.getBoundingClientRect();
+      const viewWidth = Math.max(1, Math.round(bounds.width || window.visualViewport?.width || innerWidth));
+      const viewHeight = Math.max(1, Math.round(bounds.height || window.visualViewport?.height || innerHeight));
       camera.aspect = viewWidth / viewHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(viewWidth, viewHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-    });
-    window.visualViewport?.addEventListener("resize", () => window.dispatchEvent(new Event("resize")));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(viewWidth, viewHeight, false);
+    }
+    window.addEventListener("resize", resizeGameViewport, { passive: true });
+    window.addEventListener("orientationchange", () => setTimeout(resizeGameViewport, 120), { passive: true });
+    window.visualViewport?.addEventListener("resize", resizeGameViewport, { passive: true });
+    if (typeof ResizeObserver !== "undefined") {
+      const gameResizeObserver = new ResizeObserver(resizeGameViewport);
+      gameResizeObserver.observe(root);
+    }
+    resizeGameViewport();
 
     function readGamepad(delta) {
       const pad = navigator.getGamepads?.().find(gamepad => gamepad?.connected);
