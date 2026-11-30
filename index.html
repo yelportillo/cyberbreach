@@ -3021,15 +3021,30 @@
           enemy.userData.stuckTime = moved < .002 ? (enemy.userData.stuckTime || 0) + delta : 0;
           enemy.userData.lastX = enemy.position.x;
           enemy.userData.lastZ = enemy.position.z;
-          if (enemy.userData.stuckTime > 2.2) {
-            const recovery = findEnemyPosition(enemy.position.x, enemy.position.z, [1.5, 2.5, 3.5, 4.5], enemy, 2.2);
-            if (recovery) {
-              const recoveryGroundY = mapRoot ? (mapSurfaceHeightAt(recovery.x, recovery.z) ?? 0) : 0;
-              enemy.position.set(recovery.x, recoveryGroundY + .635, recovery.z);
-              enemy.userData.lastX = recovery.x;
-              enemy.userData.lastZ = recovery.z;
+          // Never relocate an enemy to recover from a collision: that is what
+          // caused the visible teleport. Try short, frame-sized sidesteps instead.
+          if (enemy.userData.stuckTime > .35) {
+            const sideX = -toPlayer.z;
+            const sideZ = toPlayer.x;
+            const sidestep = Math.max(.025, Math.min(enemy.userData.speed * delta, .12));
+            const choices = [
+              [sideX, sideZ], [-sideX, -sideZ],
+              [toPlayer.x + sideX * .7, toPlayer.z + sideZ * .7],
+              [toPlayer.x - sideX * .7, toPlayer.z - sideZ * .7],
+              [-toPlayer.x + sideX * .7, -toPlayer.z + sideZ * .7],
+              [-toPlayer.x - sideX * .7, -toPlayer.z - sideZ * .7]
+            ];
+            for (const [dx, dz] of choices) {
+              const length = Math.hypot(dx, dz) || 1;
+              const sx = THREE.MathUtils.clamp(enemy.position.x + dx / length * sidestep, bounds.minX + .55, bounds.maxX - .55);
+              const sz = THREE.MathUtils.clamp(enemy.position.z + dz / length * sidestep, bounds.minZ + .55, bounds.maxZ - .55);
+              if (!isBlockedAt(enemy.position.x, enemy.position.z, sx, sz, .42, enemy.position.y - 1.02, enemy, false)) {
+                enemy.position.x = sx;
+                enemy.position.z = sz;
+                enemy.userData.stuckTime = 0;
+                break;
+              }
             }
-            enemy.userData.stuckTime = 0;
           }
         }
         const gait = walking ? Math.sin(elapsed * 8 + enemy.userData.gait) : 0;
