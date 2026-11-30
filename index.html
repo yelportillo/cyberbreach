@@ -395,6 +395,78 @@
       .menu-section { padding: 8px; }
       .loadout-preview { display: none; }
     }
+
+    /* Final touch-control and landscape composition pass. Keep controls finger-sized. */
+    @media (max-width: 760px), (pointer: coarse) {
+      .touch-controls {
+        width: 184px !important; height: 184px !important; gap: 2px !important;
+        right: max(10px, var(--safe-r)) !important; bottom: max(10px, var(--safe-b)) !important;
+        transform: none !important;
+      }
+      .touch-controls button {
+        width: 54px !important; height: 54px !important;
+        min-width: 54px !important; min-height: 54px !important;
+        font-size: 16px !important; line-height: 1 !important; font-family: inherit !important;
+        border-width: 2px; box-shadow: 0 4px 16px #000d, 0 0 12px #66f3e533 !important;
+      }
+      .touch-joystick {
+        width: 128px !important; height: 128px !important;
+        left: max(12px, var(--safe-l)) !important; bottom: max(14px, var(--safe-b)) !important;
+      }
+      .touch-joystick-knob { width: 54px !important; height: 54px !important; }
+      .touch-look-area { left: 27% !important; right: 27% !important; width: auto !important; }
+      .overlay { display: grid !important; place-items: center !important; overflow: auto !important; }
+      .panel { margin: auto !important; }
+    }
+    @media (max-width: 420px) and (orientation: portrait) {
+      .touch-controls { width: 176px !important; height: 176px !important; }
+      .touch-controls button { width: 50px !important; height: 50px !important; min-width: 50px !important; min-height: 50px !important; }
+      .touch-joystick { width: 116px !important; height: 116px !important; }
+      .touch-joystick-knob { width: 50px !important; height: 50px !important; }
+    }
+    @media (orientation: landscape) and (max-width: 950px) {
+      .topbar { top: max(5px, var(--safe-t)); left: max(12px, var(--safe-l)); right: max(12px, var(--safe-r)); }
+      .brand, .wave, .score { font-size: 9px; }
+      .wave strong, .score strong { font-size: 16px; margin-top: 1px; }
+      #rpgHud { top: calc(var(--safe-t) + 34px) !important; max-height: 54px !important; width: min(30vw, 180px) !important; }
+      #mapRadar { top: calc(var(--safe-t) + 34px) !important; width: 86px !important; height: 88px !important; }
+      .bottom-left, .ammo { bottom: calc(var(--safe-b) + 8px) !important; }
+      .bottom-left { left: calc(var(--safe-l) + 150px) !important; width: min(150px, 22vw) !important; }
+      .ammo { right: calc(var(--safe-r) + 190px) !important; }
+      .touch-controls { width: 174px !important; height: 174px !important; right: max(8px, var(--safe-r)) !important; bottom: max(6px, var(--safe-b)) !important; }
+      .touch-controls button { width: 50px !important; height: 50px !important; min-width: 50px !important; min-height: 50px !important; }
+      .touch-joystick { width: 116px !important; height: 116px !important; left: max(8px, var(--safe-l)) !important; bottom: max(8px, var(--safe-b)) !important; }
+      .touch-joystick-knob { width: 50px !important; height: 50px !important; }
+      .touch-look-area { top: calc(var(--safe-t) + 82px) !important; bottom: calc(var(--safe-b) + 126px) !important; left: 23% !important; right: 23% !important; }
+      .overlay { padding: max(6px, var(--safe-t)) max(8px, var(--safe-r)) max(6px, var(--safe-b)) max(8px, var(--safe-l)) !important; }
+      .panel {
+        width: min(900px, 100%) !important; max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 12px) !important;
+        padding: 12px 18px !important; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) !important;
+        gap: 0 16px !important; overflow-y: auto !important;
+      }
+      .menu-head { grid-column: 1; }
+      .hero-art { display: none !important; }
+      .menu-action-row { grid-column: 1; margin: 8px 0 !important; gap: 8px !important; }
+      .menu-action-row .start { min-width: 150px !important; min-height: 42px !important; }
+      .menu-grid { grid-column: 2 !important; grid-row: 1 / span 3; grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; margin: 0 !important; }
+      .menu-section { padding: 10px !important; }
+      .section-title { margin-bottom: 8px !important; }
+      .select-grid { gap: 7px !important; }
+      .select-grid select, .map-button { min-height: 40px !important; font-size: 10px !important; }
+      h1 { font-size: clamp(30px, 5vw, 44px) !important; }
+      .subtitle { font-size: 10px !important; margin: 5px 0 !important; }
+      .menu-footer { grid-column: 1 / -1; margin-top: 8px !important; }
+    }
+    @media (max-height: 430px) and (orientation: landscape) {
+      .touch-controls { width: 160px !important; height: 160px !important; }
+      .touch-controls button { width: 48px !important; height: 48px !important; min-width: 48px !important; min-height: 48px !important; }
+      .touch-joystick { width: 108px !important; height: 108px !important; }
+      .touch-joystick-knob { width: 46px !important; height: 46px !important; }
+      .bottom-left { left: calc(var(--safe-l) + 124px) !important; }
+      .ammo { right: calc(var(--safe-r) + 166px) !important; }
+      .panel { padding: 8px 12px !important; }
+      .menu-section { padding: 8px !important; }
+    }
   </style>
 </head>
 <body>
