@@ -303,6 +303,70 @@
       #mapRadar { width: 96px !important; height: 100px !important; top: 48px !important; }
       #rpgHud { top: 48px !important; max-height: 72px; }
     }
+
+    /* Final gameplay HUD fit pass: keep every in-game label inside the visible
+       mobile viewport and reserve a dedicated strip for touch controls. */
+    @media (max-width: 760px), (pointer: coarse) {
+      .hud { overflow: hidden; }
+      .topbar { top: max(7px, env(safe-area-inset-top)); left: max(9px, env(safe-area-inset-left)); right: max(9px, env(safe-area-inset-right)); align-items: flex-start; }
+      .brand { max-width: 42%; font-size: clamp(8px, 2.2vw, 10px); letter-spacing: .12em; }
+      .wave { font-size: 8px; }
+      .wave strong { font-size: clamp(15px, 4vw, 19px); margin-top: 2px; }
+      .score { font-size: 8px; }
+      .score strong { font-size: 16px; margin-top: 2px; }
+      #rpgHud { top: max(48px, calc(env(safe-area-inset-top) + 40px)) !important; left: max(8px, env(safe-area-inset-left)) !important; width: min(46vw, 190px) !important; max-width: min(46vw, 190px) !important; max-height: none !important; overflow: visible !important; padding: 7px 9px !important; font-size: clamp(8px, 2vw, 10px) !important; line-height: 1.35 !important; overflow-wrap: anywhere; }
+      #questText { display: inline; }
+      #mapRadar { top: max(48px, calc(env(safe-area-inset-top) + 40px)) !important; right: max(8px, env(safe-area-inset-right)) !important; width: clamp(88px, 25vw, 112px) !important; height: clamp(94px, 27vw, 118px) !important; }
+      .bottom-left { left: max(9px, env(safe-area-inset-left)); bottom: calc(142px + env(safe-area-inset-bottom)); width: min(34vw, 132px); }
+      .stat-label { font-size: 8px; letter-spacing: .1em; }
+      .stat-label strong { font-size: 11px; }
+      .bar { margin-top: 5px; height: 4px; }
+      .ammo { right: max(9px, env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); font-size: 8px; letter-spacing: .1em; }
+      .ammo strong { font-size: clamp(22px, 6vw, 28px); line-height: 1.05; }
+      .ammo strong em { font-size: 14px; }
+      .ammo .reserve { font-size: 8px; }
+      .touch-controls { width: 126px; height: 126px; right: max(8px, env(safe-area-inset-right)); bottom: max(7px, env(safe-area-inset-bottom)); gap: 2px; }
+      .touch-controls button { width: clamp(36px, 10vw, 44px); height: clamp(36px, 10vw, 44px); min-width: 36px; min-height: 36px; font-size: 12px; }
+      .touch-joystick { width: 116px; height: 116px; left: max(9px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); }
+      .touch-joystick-knob { width: 48px; height: 48px; }
+      .touch-look-area { top: max(100px, calc(env(safe-area-inset-top) + 90px)); bottom: calc(132px + env(safe-area-inset-bottom)); width: 58%; }
+      #dialogueBox { bottom: calc(140px + env(safe-area-inset-bottom)) !important; max-height: min(26vh, 150px); overflow-y: auto; width: min(88vw, 520px) !important; padding: 10px 12px !important; font-size: clamp(11px, 3vw, 13px) !important; }
+      .toast, .deploy-prompt, .pickup-prompt { max-width: 88vw; text-align: center; overflow-wrap: anywhere; }
+      .deploy-prompt { top: 53%; padding: 0 8px; font-size: 9px; }
+      .pickup-prompt { max-width: 86vw; line-height: 1.4; }
+    }
+    @media (max-width: 420px) and (orientation: portrait) {
+      .topbar .score { display: none; }
+      #rpgHud { width: min(45vw, 158px) !important; max-width: min(45vw, 158px) !important; }
+      #mapRadar { width: 88px !important; height: 94px !important; }
+      .bottom-left { width: min(32vw, 116px); }
+      .touch-controls { width: 116px; height: 116px; }
+      .touch-controls button { width: 36px; height: 36px; }
+      .touch-joystick { width: 108px; height: 108px; }
+    }
+    @media (max-height: 560px) and (orientation: landscape) {
+      .topbar { top: max(5px, env(safe-area-inset-top)); }
+      #rpgHud { top: max(38px, calc(env(safe-area-inset-top) + 32px)) !important; max-width: min(30vw, 180px) !important; width: min(30vw, 180px) !important; padding: 5px 7px !important; font-size: 8px !important; }
+      #mapRadar { top: max(38px, calc(env(safe-area-inset-top) + 32px)) !important; width: 82px !important; height: 88px !important; }
+      .touch-controls { width: 104px; height: 104px; }
+      .touch-controls button { width: 32px; height: 32px; min-width: 32px; min-height: 32px; font-size: 10px; }
+      .touch-joystick { width: 94px; height: 94px; }
+      .touch-joystick-knob { width: 40px; height: 40px; }
+      .bottom-left, .ammo { bottom: calc(112px + env(safe-area-inset-bottom)); }
+      .touch-look-area { top: 42px; bottom: calc(108px + env(safe-area-inset-bottom)); }
+      #dialogueBox { bottom: calc(112px + env(safe-area-inset-bottom)) !important; max-height: 30vh; }
+    }
+    @media (max-height: 430px) and (orientation: landscape) {
+      #rpgHud { display: none; }
+      #mapRadar { width: 70px !important; height: 76px !important; }
+      .bottom-left, .ammo { bottom: calc(98px + env(safe-area-inset-bottom)); }
+      .touch-controls { width: 90px; height: 90px; }
+      .touch-controls button { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+      .touch-joystick { width: 82px; height: 82px; }
+      .touch-joystick-knob { width: 34px; height: 34px; }
+      .touch-look-area { bottom: calc(94px + env(safe-area-inset-bottom)); }
+      #dialogueBox { bottom: calc(98px + env(safe-area-inset-bottom)) !important; max-height: 24vh; }
+    }
   </style>
 </head>
 <body>
